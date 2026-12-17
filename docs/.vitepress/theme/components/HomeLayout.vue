@@ -66,8 +66,5 @@ function handleSpotlight(e: MouseEvent) {
         </div>
       </div>
     </section>
-
-    <!-- 联系 -->
-    <!-- <ContactSection /> -->
   </main>
 </template>

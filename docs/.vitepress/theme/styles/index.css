@@ -15,13 +15,12 @@
 @import '../vendor/site-background.css';
 @import '../vendor/utilities.css';
 
-/* 组件样式：CSS 复用自 design-system，Vue 组件按 DOM 契约重写结构 */
+/* 组件样式：CSS 复用自 design-system，Vue 组件按 DOM 契约重写结构
+   （Card / Section 的类名由页面模板直接使用；Chip / Stat 无消费方，未引入） */
 @import '../vendor/components/Button.css';
 @import '../vendor/components/Card.css';
-@import '../vendor/components/Chip.css';
 @import '../vendor/components/IconButton.css';
 @import '../vendor/components/Section.css';
-@import '../vendor/components/Stat.css';
 @import '../vendor/components/AppBar.css';
 
 /* 站点层叠样式 */
@@ -31,5 +30,4 @@
 @import './code.css';
 @import './blog.css';
 @import './home.css';
-@import './contact.css';
 @import './search.css';
