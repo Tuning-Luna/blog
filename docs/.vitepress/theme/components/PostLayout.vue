@@ -131,16 +131,16 @@ function scrollToTop() {
 
         <div class="post-header__meta">
           <span v-if="dateText" class="post-header__meta-item">
-            <M3Icon name="calendar" :size="14" />
             <time :datetime="rawDate">{{ dateText }}</time>
           </span>
+          <span v-if="dateText && readingTime" class="post-header__meta-sep" aria-hidden="true">·</span>
           <span v-if="readingTime" class="post-header__meta-item">
-            <M3Icon name="clock" :size="14" />
             {{ readingTime }} 分钟
           </span>
-          <span v-if="lastUpdated" class="post-header__meta-item">
-            更新于 {{ lastUpdated }}
-          </span>
+          <template v-if="lastUpdated">
+            <span class="post-header__meta-sep" aria-hidden="true">·</span>
+            <span class="post-header__meta-item">更新于 {{ lastUpdated }}</span>
+          </template>
         </div>
 
         <div v-if="tags.length" class="post-header__tags">
@@ -161,21 +161,21 @@ function scrollToTop() {
 
       <!-- 前后篇 -->
       <nav v-if="older || newer" class="post-nav" aria-label="文章导航">
-        <a v-if="older" :href="withBase(older.url)" class="post-nav__card m3-card m3-card--elev1">
+        <a v-if="older" :href="withBase(older.url)" class="post-nav__card">
           <span class="post-nav__label">上一篇</span>
           <span class="post-nav__title">{{ older.title }}</span>
         </a>
-        <a v-if="newer" :href="withBase(newer.url)" class="post-nav__card m3-card m3-card--elev1 post-nav__card--right">
+        <a v-if="newer" :href="withBase(newer.url)" class="post-nav__card post-nav__card--right">
           <span class="post-nav__label">下一篇</span>
           <span class="post-nav__title">{{ newer.title }}</span>
         </a>
       </nav>
     </article>
 
-    <!-- 目录（桌面右侧玻璃栏）+ 回到顶部 -->
+    <!-- 目录（桌面右侧栏）+ 回到顶部 -->
     <aside v-if="headers.length" class="post-toc" aria-label="目录">
       <nav class="post-toc__panel">
-        <span class="post-toc__eyebrow">on this page</span>
+        <span class="post-toc__eyebrow">目录</span>
         <PostToc :headers="headers" :active-id="activeId" />
       </nav>
 

@@ -21,6 +21,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
+# Agent workspace memory (local only)
+.workbuddy-ai/
+
 # Logs
 *.log
 npm-debug.log*

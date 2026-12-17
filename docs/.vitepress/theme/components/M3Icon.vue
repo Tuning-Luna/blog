@@ -23,8 +23,6 @@ const STROKE: Partial<Record<IconName, string>> = {
   sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42',
   moon: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z',
   monitor: 'M2 4h20v12H2zM8 21h8M12 16v5',
-  clock: 'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22ZM12 6v6l4 2',
-  calendar: 'M3 4h18v4H3zM3 8h18v12H3zM8 2v4M16 2v4',
   search: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.35-4.35',
   chevronUp: 'm18 15-6-6-6 6',
 }

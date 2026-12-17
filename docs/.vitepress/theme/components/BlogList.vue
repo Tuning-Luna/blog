@@ -136,12 +136,12 @@ const presetPath = computed(() => {
 
 /* 标题取**预设**分类而非实时筛选值 —— 否则在落地页上换个筛选 h1 就跳一下。 */
 const pageTitle = computed(
-  () => presetPath.value?.sub?.label ?? presetPath.value?.cat.label ?? 'Blog',
+  () => presetPath.value?.sub?.label ?? presetPath.value?.cat.label ?? '博客',
 )
 
-/* eyebrow：二级落地页显示它所属的一级名，一眼看出层级；其余仍是 blog。 */
+/* eyebrow：二级落地页显示它所属的一级名，一眼看出层级；其余不显示。 */
 const pageEyebrow = computed(() =>
-  presetPath.value?.sub ? presetPath.value.cat.label : 'blog',
+  presetPath.value?.sub ? presetPath.value.cat.label : '',
 )
 
 /* 分类筛选项：只列出真正有文章的类别（所以哪天某个分类清空了就不会出现）。
@@ -261,7 +261,7 @@ function setPage(n: number) {
         <div class="blog-list__content">
           <!-- 标题 -->
           <header class="blog-list__header">
-            <span class="blog-list__eyebrow">{{ pageEyebrow }}</span>
+            <span v-if="pageEyebrow" class="blog-list__eyebrow">{{ pageEyebrow }}</span>
             <h1 class="blog-list__title">{{ pageTitle }}</h1>
           </header>
 
@@ -350,10 +350,10 @@ function setPage(n: number) {
           </nav>
         </div>
 
-        <!-- 宽屏：粘性分类栏（与文章页 .post-toc 同宽同偏移，两页导轨对齐） -->
+        <!-- 宽屏：粘性分类栏 -->
         <aside class="blog-list__rail" aria-label="分类筛选">
           <nav class="blog-list__rail-panel">
-            <span class="blog-list__rail-eyebrow">categories</span>
+            <span class="blog-list__rail-eyebrow">分类</span>
             <BlogCategoryFilter
               :facets="categoryFacets"
               :cat="activeCategory"

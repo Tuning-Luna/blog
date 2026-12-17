@@ -52,37 +52,68 @@
   scroll-margin-top: calc(var(--md-sys-spacing-4xl) + var(--md-sys-spacing-xl));
 }
 
+/* 标题层级不再直接套 MD3 的 UI headline 规格（36/32/28/24 四级挤在 12px 内，
+   h2 会抢 h1 的权重）。改用站点派生 token：38 / 27 / 21 / 18，梯度清楚。 */
 .vp-doc h1 {
-  font-size: var(--md-sys-typescale-display-small-size);
-  line-height: var(--md-sys-typescale-display-small-line-height);
+  font-size: var(--site-h1-size);
+  line-height: var(--site-h1-line-height);
+  font-weight: 700;
   margin-top: 0;
 }
 
 .vp-doc h2 {
-  font-size: var(--md-sys-typescale-headline-large-size);
-  line-height: var(--md-sys-typescale-headline-large-line-height);
+  font-size: var(--site-h2-size);
+  line-height: var(--site-h2-line-height);
+  font-weight: 600;
   padding-bottom: var(--md-sys-spacing-sm);
-  border-bottom: 1px solid var(--md-glass-border);
+  border-bottom: 1px solid var(--site-border);
 }
 
 .vp-doc h3 {
-  font-size: var(--md-sys-typescale-headline-medium-size);
-  line-height: var(--md-sys-typescale-headline-medium-line-height);
+  font-size: var(--site-h3-size);
+  line-height: var(--site-h3-line-height);
+  font-weight: 600;
 }
 
 .vp-doc h4 {
-  font-size: var(--md-sys-typescale-headline-small-size);
-  line-height: var(--md-sys-typescale-headline-small-line-height);
+  font-size: var(--site-h4-size);
+  line-height: var(--site-h4-line-height);
+  font-weight: 600;
 }
 
 .vp-doc h5 {
-  font-size: var(--md-sys-typescale-title-large-size);
-  line-height: var(--md-sys-typescale-title-large-line-height);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: 600;
 }
 
 .vp-doc h6 {
-  font-size: var(--md-sys-typescale-title-medium-size);
-  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 标题锚点：hover / focus 时在标题右侧显示 #，默认隐藏不打扰阅读 */
+.vp-doc .header-anchor {
+  margin-inline-start: 0.35em;
+  color: var(--md-sys-color-primary);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short2)
+    var(--md-sys-motion-easing-standard);
+}
+
+.vp-doc .header-anchor::before {
+  content: '#';
+}
+
+.vp-doc h2:hover .header-anchor,
+.vp-doc h3:hover .header-anchor,
+.vp-doc h4:hover .header-anchor,
+.vp-doc .header-anchor:focus-visible {
+  opacity: 0.75;
 }
 
 /* 标题内链接取消下划线（锚点） */
@@ -232,20 +263,28 @@
 .vp-doc img {
   margin-block: var(--md-sys-spacing-xl);
   border-radius: var(--md-sys-shape-corner-medium);
-  border: 1px solid var(--md-glass-border);
+  border: 1px solid var(--site-border);
   max-width: 100%;
   height: auto;
+  cursor: zoom-in;
+}
+
+/* 图注由 PostLayout 在客户端把 alt 包成 <figure><figcaption>（见 wrapImages） */
+.vp-doc figure {
+  margin: var(--md-sys-spacing-xl) 0;
 }
 
 .vp-doc figure img {
-  margin-bottom: var(--md-sys-spacing-sm);
+  display: block;
+  margin-block: 0;
 }
 
 .vp-doc figcaption {
+  margin-top: var(--md-sys-spacing-sm);
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-small-size);
+  font-size: var(--site-meta-size);
+  line-height: var(--site-meta-line-height);
   text-align: center;
-  margin-block: var(--md-sys-spacing-xs) var(--md-sys-spacing-xl);
 }
 
 /* ---------- 分隔线 ---------- */

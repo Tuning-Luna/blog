@@ -2,7 +2,6 @@
 import type { Post } from '../../data/posts-core'
 import { withBase } from 'vitepress'
 import { formatDate } from '../utils/format'
-import M3Icon from './M3Icon.vue'
 
 defineProps<{ post: Post }>()
 
@@ -11,16 +10,11 @@ const tagHref = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`
 </script>
 
 <template>
-  <article class="blog-card m3-card m3-card--elev1">
+  <article class="blog-card">
     <div class="blog-card__meta">
-      <span class="blog-card__meta-item">
-        <M3Icon name="calendar" :size="14" />
-        <time :datetime="post.date">{{ formatDate(post.date) }}</time>
-      </span>
-      <span class="blog-card__meta-item">
-        <M3Icon name="clock" :size="14" />
-        {{ post.readingTime }} 分钟
-      </span>
+      <time :datetime="post.date">{{ formatDate(post.date) }}</time>
+      <span aria-hidden="true">·</span>
+      <span>{{ post.readingTime }} 分钟</span>
     </div>
 
     <h3 class="blog-card__title">
@@ -32,7 +26,7 @@ const tagHref = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`
     <div class="blog-card__chips">
       <a
         v-if="post.category"
-        class="blog-card__chip blog-card__chip--category"
+        class="blog-card__cat"
         :href="withBase(`/posts/${post.category.slug}/`)"
       >
         {{ post.category.label }}
@@ -40,7 +34,7 @@ const tagHref = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`
       <a
         v-for="t in post.tags"
         :key="t"
-        class="blog-card__chip"
+        class="blog-card__tag"
         :href="withBase(tagHref(t))"
       >
         #{{ t }}

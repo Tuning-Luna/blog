@@ -6,7 +6,5 @@ export type IconName =
   | 'sun'
   | 'moon'
   | 'monitor'
-  | 'clock'
-  | 'calendar'
   | 'search'
   | 'chevronUp'

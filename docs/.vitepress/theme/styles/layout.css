@@ -3,9 +3,25 @@
    .site-bg 与 .appbar 的玻璃样式来自 design-system（此处只补站点追加规则）。
    ===================================================================== */
 
-/* 站点背景图 —— design-system 参数化 token（默认 none，见 site-background.css）。
-   .site-bg 负责模糊/缩放/主题蒙层；实际图片 URL（docs/public/JSA-279k.webp）由
-   Layout.vue 用 useData().site.base 运行时注入，保证 GitHub Pages 的 base 正确。 */
+/* 站点背景层 —— design-system 的 .site-bg 原本承载一张全屏模糊照片。
+   简约风格下不再加载图片：改成 token 派生的近纯色底 + 顶部极轻的主色晕染。
+   好处是正文/卡片的对比度不再随照片明暗波动（浅色主题同样稳定），
+   也去掉了整页 backdrop-filter 带来的合成开销。 */
+.site-bg {
+  background:
+    radial-gradient(
+      960px 420px at 18% -10%,
+      color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent),
+      transparent 70%
+    ),
+    var(--md-sys-color-background);
+}
+
+/* 关闭 vendor/site-background.css 的图片层与蒙层（含暗色媒体查询那条）。 */
+.site-bg::before,
+.site-bg::after {
+  display: none;
+}
 
 /* 页面骨架：垂直 flex 列，至少撑满一屏。
    配合下面 .site-main 的 flex:1，内容不足一屏时页脚会被顶到视口底部，
@@ -28,6 +44,49 @@
 }
 
 /* ---------- AppBar 追加样式 ---------- */
+
+/* 简约顶栏：固定高度、纯色半透明底 + 轻模糊 + 细分隔线（不再是玻璃高光）。 */
+.appbar {
+  background-color: color-mix(
+    in srgb,
+    var(--md-sys-color-background) 88%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--site-border);
+}
+
+.appbar__inner {
+  min-height: var(--site-header-height);
+  padding-block: 0;
+}
+
+.appbar__brand {
+  font-weight: 600;
+}
+
+.appbar__name {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.appbar__link {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.appbar__link:hover {
+  background-color: var(--site-surface-hover);
+}
+
+.appbar__link.is-active {
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+  color: var(--md-sys-color-primary);
+}
 
 /* 品牌头像占位：无照片时用首字母徽标（corner-full 圆形）。 */
 .appbar__avatar--text {
@@ -80,14 +139,8 @@
   position: relative;
   z-index: 1;
   margin-top: var(--md-sys-spacing-4xl);
-  border-top: 1px solid var(--md-glass-border);
-  background-color: color-mix(
-    in srgb,
-    var(--md-sys-color-surface-container-low) calc(var(--md-glass-opacity) * 100%),
-    transparent
-  );
-  -webkit-backdrop-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
-  backdrop-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
+  border-top: 1px solid var(--site-border);
+  background-color: transparent;
 }
 
 .site-footer__inner {
@@ -104,6 +157,22 @@
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
   line-height: var(--md-sys-typescale-body-small-line-height);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-sys-spacing-lg);
+  font-size: var(--md-sys-typescale-body-small-size);
+}
+
+.site-footer__links a {
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+}
+
+.site-footer__links a:hover {
+  color: var(--md-sys-color-primary);
 }
 
 @media (min-width: 720px) {
@@ -123,7 +192,7 @@
 }
 
 .doc-layout .container {
-  max-width: 760px;
+  max-width: var(--site-content-width);
 }
 
 .doc-layout .vp-doc {

@@ -108,3 +108,41 @@
   */
   --post-reading-tracking: normal;
 }
+
+/* ---------------------------------------------------------------------
+   3) 站点级排版 / 布局派生 token（简约风格统一在这里调整）
+   ---------------------------------------------------------------------
+   颜色仍然只消费 vendor/tokens.css 里的 --md-sys-color-*；这里只定义
+   版式尺寸与「平面表面」的语义别名，避免各组件散落魔法数字。
+   --------------------------------------------------------------------- */
+:root {
+  /* 版心：正文 700px（16px 字号下约 42 字/行），列表/首页 1200px */
+  --site-content-width: 700px;
+  --site-wide-width: 1200px;
+  --site-header-height: 60px;
+
+  /* 平面表面（替代原先的玻璃配方）：卡片/侧栏/面板共用同一组值 */
+  --site-surface: var(--md-sys-color-surface-container-low);
+  --site-surface-hover: var(--md-sys-color-surface-container);
+  --site-surface-raised: var(--md-sys-color-surface-container-high);
+  --site-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  --site-border-strong: color-mix(in srgb, var(--md-sys-color-outline-variant) 85%, transparent);
+
+  /* 字号层级：h1 → h2 → h3 → h4 拉开梯度，不再直接套用 MD3 UI headline */
+  --site-h1-size: clamp(30px, 4.2vw, 38px);
+  --site-h1-line-height: 1.25;
+  --site-h2-size: 27px;
+  --site-h2-line-height: 1.4;
+  --site-h3-size: 21px;
+  --site-h3-line-height: 1.5;
+  --site-h4-size: 18px;
+  --site-h4-line-height: 1.5;
+
+  /* 列表/卡片字号 */
+  --site-card-title-size: 20px;
+  --site-card-title-line-height: 1.45;
+  --site-featured-title-size: 26px;
+  --site-featured-title-line-height: 1.35;
+  --site-meta-size: 13px;
+  --site-meta-line-height: 1.5;
+}
