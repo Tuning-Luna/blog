@@ -7,7 +7,13 @@
 ## 包含
 
 - `tokens.css`（含 `@import './colors.css'`）、`colors.css`、`base.css`、`site-background.css`、`utilities.css`
-- `components/`：Button / Card / Chip / IconButton / Section / Stat / AppBar
+- `components/`：Button / Card / IconButton / Section / AppBar（Chip / Stat 无消费方，未复制）
+
+## 规范文档
+
+完整的设计系统使用规范见仓库根目录的 [`DESIGN.md`](../../../../DESIGN.md)（原 `design-system/AGENT-GUIDE.md`），
+速查表见 [`design/tokens-reference.md`](../../../../design/tokens-reference.md) 与
+[`design/components.md`](../../../../design/components.md)。
 
 ## 同步方法
 
@@ -22,4 +28,4 @@ cp design-system/components/Button.css docs/.vitepress/theme/vendor/components/
 
 - 颜色/字号/圆角/间距/阴影/时长一律 `var(--md-*)`，NEVER 手改 `colors.css`（生成物）。
 - 玻璃用标准配方（color-mix + backdrop-filter + glass-highlight），主题双通道（data-theme + prefers-color-scheme）。
-- 完整规则见 `docs/.vitepress/theme/vendor/../../../../../design-system/AGENT-GUIDE.md`（未随仓库提交，参考上层目录）。
+- 站点层叠样式写在 `docs/.vitepress/theme/styles/`，不要改 `vendor/` 里的副本。

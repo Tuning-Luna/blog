@@ -36,7 +36,7 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 │   │       └── android/
 │   ├── public/favicon.svg
 │   ├── public/software/       # 软件推荐文章的截图（WebP，按 windows/ android/ 分）
-│   ├── public/JSA-279k.webp   # 站点背景图（全屏纹理）
+│   ├── public/JSA-279k.webp   # 站点背景图（全屏纹理，也作社交分享默认封面）
 │   └── .vitepress/
 │       ├── config.ts          # 站点配置（SEO / RSS / 字体 / markdown / themeConfig）
 │       ├── data/posts-core.ts # ★ 文章解析核心：类型 + 过滤 + 分类推导 + 排序（三处共用）
@@ -45,15 +45,20 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 │       ├── data/categories.ts # ★ 分类注册表（两级：展示名 / 展示顺序）
 │       ├── data/search-core.ts # ★ 搜索分词核心（构建期与客户端共用的中文分词 + 字段名）
 │       ├── data/profile.ts        # 人工维护的个人资料（联系方式、头像等）
+│       ├── data/__tests__/    # ★ 数据层纯函数单测（vitest）
 │       └── theme/             # ★ 自定义主题
 │           ├── index.ts       # 导出 Layout + 导入样式（不做全局组件注册）
 │           ├── Layout.vue     # 按 frontmatter.layout 分发 home/blog/post/doc
 │           ├── env.d.ts       # @localSearchIndex 虚拟模块类型声明
-│           ├── components/    # M3 组件（Vue 重写）+ BlogList/BlogCard/PostLayout/LocalSearch 等
+│           ├── components/    # M3Button/M3IconButton/M3Icon + BlogList/BlogCard/PostLayout/LocalSearch 等
 │           ├── composables/   # useTheme（三态主题）/ useScrollReveal
 │           ├── vendor/        # ★ 从 design-system 复制的 CSS（自包含，见 vendor/README.md）
 │           ├── styles/        # index.css 按顺序导入 vendor CSS + 站点层叠样式
-│           └── utils/format.ts
+│           ├── utils/format.ts
+│           └── utils/__tests__/ # 格式化函数单测
+├── scripts/check-content.mjs  # ★ 内容检查（frontmatter / 日期 / h1 / 图片 404 / 标签冲突）
+├── DESIGN.md                  # ★ 设计系统完整规范（原 design-system/AGENT-GUIDE.md，已纳入仓库）
+├── design/                    # 设计系统速查表：tokens-reference / components / migration-guide
 ├── design-system/             # ★ 参考实现（已 gitignore，不随仓库提交）
 ├── .github/workflows/deploy.yml
 └── package.json / tsconfig.json
@@ -62,19 +67,22 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 ## 核心命令
 
 ```bash
-npm run dev        # 启动开发服务器
-npm run build      # 生产构建 → docs/.vitepress/dist
-npm run preview    # 预览生产构建
-npm run typecheck  # vue-tsc 类型检查
+npm run dev            # 启动开发服务器
+npm run build          # 生产构建 → docs/.vitepress/dist
+npm run preview        # 预览生产构建
+npm run typecheck      # vue-tsc 类型检查
+npm test               # vitest 纯函数单测（搜索分词 / 分类推导 / 日期 / RSS）
+npm run check:content  # 内容检查（frontmatter / 日期 / 正文 h1 / 图片 404 / 标签冲突）
+npm run check          # typecheck + test + check:content（提交前 / CI 门禁）
 ```
 
 ## design-system 使用规则（硬性约束）
 
 > `design-system/` 是**参考实现**，已 gitignore、不随本仓库提交；主题实际消费的是
 > `docs/.vitepress/theme/vendor/` 里的 CSS 副本（自包含，可独立构建部署）。
-> 完整规则见 `design-system/AGENT-GUIDE.md`（参考上层目录）。**先读它再写任何样式。**
-> 需要更新 vendor CSS 时：从 design-system 复制同名文件覆盖（见 vendor/README.md），
-> 改动前说明原因、最小范围、改后验证。以下是最易踩的雷：
+> 完整规范已纳入仓库根目录的 **`DESIGN.md`**（原 `design-system/AGENT-GUIDE.md`，速查表在
+> `design/`），**写任何样式前先读它。** 需要更新 vendor CSS 时：从 design-system 复制同名文件覆盖
+> （见 vendor/README.md），改动前说明原因、最小范围、改后验证。以下是最易踩的雷：
 
 1. **一切皆 token。** 颜色/字号/圆角/间距/阴影/时长全部写 `var(--md-*)`，NEVER 硬编码 hex/rgba 字面量（唯一例外：`design-system/theme/tokens.css` 内的高光与滚动条 token 定义处）。
 2. **颜色是角色不是值。** 用 `--md-sys-color-primary` 表达语义，不关心具体 hex。换种子色后全站自动换肤。
@@ -116,7 +124,7 @@ npm run typecheck  # vue-tsc 类型检查
   3. `config.ts` 的 `buildEnd` —— 生成 RSS。
 - **数据分包**：`BlogList` 在 `Layout.vue` 里是 `defineAsyncComponent` 懒加载的，且 `PostLayout`/`HomeLayout`
   **不再 import 整份文章索引**（改读注入的 `frontmatter.blogNav` / `frontmatter.latestPosts`）——
-  否则那份数据会回到「每页都加载」的主题 chunk 里。当前 `theme.*.js` 约 40 KB 且不含文章数据，
+  否则那份数据会回到「每页都加载」的主题 chunk 里。当前 `theme.*.js` 约 24 KB 且不含文章数据，
   数据在单独的 `BlogList.*.js`（仅列表页加载）。**加新功能时别把 `posts.data` 再 import 回这两个组件。**
   > `defineAsyncComponent` 在 SSG 下会被等待（已实测产物有完整列表）—— 官方文档没写这一点，改动后请重新验证。
 
@@ -148,7 +156,7 @@ npm run typecheck  # vue-tsc 类型检查
 - **代码行号**：`markdown.lineNumbers: true`（样式在 `styles/code.css`）。
 - **图片懒加载**：`markdown.image.lazyLoading: true`。
 - **标题去重**：`titleTemplate: true`（首页标题与站名相同自动去重）。
-- **导航**：Home / Blog（About 已删除，其内容即首页的联系区）。
+- **导航**：Home / Blog（About 已删除，首页只保留个人卡片 Hero 与最新文章）。
 
 ## 文章分类
 
@@ -221,7 +229,7 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
    线上完整 URL 为 `/blog/posts/<路径>/<文件名>`（`/blog` 是部署 base 前缀）。
 2. frontmatter 只写 `title` / `date` / `description` / `tags` / `draft`。
    **不要再加 `categories`** —— 分类已改由文件夹决定，该字段从全仓移除，写了也无效。
-   （`featured` 字段仍在类型里，但**没有任何组件消费它**，首页「最新」是按日期取 6 篇。）
+   首页「最新」是按日期取 6 篇，没有 `featured` 字段（写了也无效）。
 3. **正文不要写顶部的 `# 标题`**（文章页 h1 由 `PostLayout` 从 frontmatter.title 渲染，写了会重复）。
 4. 图片放 `docs/public/<与文章相同的路径>/`，正文用 **Markdown 图片语法**
    （`![alt](/路径/文件名-1.webp)`）引用 —— 只有 Markdown 语法会被自动加上部署 base；
@@ -231,7 +239,9 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 ## 部署（GitHub Pages）
 
-- workflow：`.github/workflows/deploy.yml`（push main → `npm ci` → build → deploy-pages；手动 workflow_dispatch）。
+- workflow：`.github/workflows/deploy.yml`。
+  - `push main` / `workflow_dispatch` → `npm ci` → typecheck → test → check:content → build → deploy-pages。
+  - `pull_request`（目标 main）→ 只跑校验与 build，**不部署**（Configure Pages / upload / deploy job 均限定非 PR）。
 - `BASE_URL` 由 CI 注入 `/<repo>/`；config.ts 对用户页（`<user>.github.io`）自动归一化为 `/`。
 - 首次启用：仓库 Settings → Pages → Source 选 **GitHub Actions**，之后每次 push main 自动部署。
 - 本地模拟 CI 构建（Windows Bash 需禁 MSYS 路径转换）：
@@ -239,11 +249,12 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 ## 个人资料与联系方式
 
-- 主页/关于页展示的姓名、简介、技术栈、联系方式来自**真实来源**（个人主页仓库
+- 主页展示的姓名、头像、简介与链接来自**真实来源**（个人主页仓库
   `Tuning-Luna.github.io` 的 `profile.ts` / `i18n/zh.ts` / `tech.ts`）。
-- 修改联系方式与头像改 `docs/.vitepress/data/profile.ts`（人工维护）。
-- 联系方式 section 组件：`ContactSection.vue`（GitHub/Gmail/Discord/Telegram/Spotify/Bilibili），
-  用于首页与 About 页。
+- 修改资料改 `docs/.vitepress/data/profile.ts`（人工维护）。
+- 首页目前只有个人卡片 Hero + 最新文章；原来的 `ContactSection.vue`（联系方式卡片）
+  已移除，`profile.ts` 里的 gmail/discord/telegram/spotify/bilibili 字段暂未被消费，
+  需要联系区时再按 `DESIGN.md` 重建即可。
 
 ## 提交规范
 
@@ -258,8 +269,9 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
   可带 scope，如 `refactor(data):`、`docs(posts):`、`perf(assets):`。
 - **正文用中文写「为什么」**，而不是复述「改了什么」。取舍、验证结果、踩过的坑都写进去 ——
   过一段时间后 `git log` 是唯一还在现场的记录。
-- **按提交粒度验证**：涉及代码的至少跑 `npm run typecheck`；涉及构建产物 / SEO / 资源的要跑
-  `npm run build` 并检查产物（canonical 条数、feed 条目数、产物体积这类都可直接 grep 验证）。
+- **按提交粒度验证**：涉及代码的至少跑 `npm run typecheck`；数据层 / 纯函数改动跑 `npm test`；
+  涉及构建产物 / SEO / 资源的要跑 `npm run build` 并检查产物（canonical 条数、feed 条目数、产物体积这类都可直接 grep 验证）；
+  改文章或 frontmatter 跑 `npm run check:content`。
 - **不要提交** `docs/.vitepress/dist/`、`docs/.vitepress/cache/`（已在 `.gitignore`）。
 - **默认只提交、不推送。** push 到 `main` 会触发 GitHub Actions 部署，何时发布由仓库主人决定。
 - 由 Agent 提交时，消息末尾加：`Co-Authored-By: Claude Code <noreply@anthropic.com>`

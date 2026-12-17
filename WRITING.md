@@ -238,10 +238,13 @@ draft: true
 ### 本地预览与发布
 
 ```bash
-npm run dev        # 本地预览（改完即时热更新）
-npm run typecheck  # 类型检查
-npm run build      # 生产构建（发布前跑一次，能提前发现 YAML / 图片路径问题）
+npm run dev            # 本地预览（改完即时热更新）
+npm run typecheck      # 类型检查
+npm run check:content  # 内容检查（frontmatter 必填项 / 日期 / 正文 h1 / 图片 404 / 标签冲突）
+npm run build          # 生产构建（发布前跑一次，能提前发现 YAML / 图片路径问题）
 ```
+
+`npm run check` 会把 typecheck、单测与内容检查串起来跑一遍，PR 也会自动跑这些校验。
 
 满意后 `git push` 到 `main`，GitHub Actions 会自动构建并部署到 GitHub Pages。
 
