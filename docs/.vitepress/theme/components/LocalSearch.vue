@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useData, useRouter } from 'vitepress'
 // 只做类型引用：MiniSearch 的**运行时**改成 ensureIndex() 里的动态 import。
 // 它是本组件唯一的重量级依赖（约 34KB，含 SearchableMap 与编辑距离自动机），
@@ -38,6 +38,8 @@ const query = ref('')
 const loading = ref(false)
 const activeIndex = ref(0)
 const inputRef = ref<HTMLInputElement | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
+const panelRef = ref<HTMLDivElement | null>(null)
 const listRef = ref<HTMLUListElement | null>(null)
 const miniSearch = shallowRef<MiniSearch<SearchDoc> | null>(null)
 
@@ -83,6 +85,17 @@ const results = computed(() => {
   return found.slice(0, 16)
 })
 
+// 查询串变了，旧的选中下标就失效了：不重置的话，先按方向键移到第 8 条、
+// 再改关键词把结果缩到 2 条时，Enter 会落空或选错。
+watch(query, () => {
+  activeIndex.value = 0
+})
+
+// 索引异步就绪 / 结果数量变化时把下标夹回合法范围。
+watch(results, (list) => {
+  if (activeIndex.value >= list.length) activeIndex.value = 0
+})
+
 function snippet(text: string, max = 120): string {
   const clean = (text ?? '').replace(/\s+/g, ' ').trim()
   return clean.length > max ? `${clean.slice(0, max)}…` : clean
@@ -90,35 +103,76 @@ function snippet(text: string, max = 120): string {
 
 /* ---------- 打开 / 关闭 ---------- */
 
+function setScrollLock(locked: boolean) {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = locked ? 'hidden' : ''
+}
+
 function openSearch() {
   open.value = true
   activeIndex.value = 0
+  setScrollLock(true)
   ensureIndex()
   nextTick(() => inputRef.value?.focus())
 }
 
-function close() {
+/** restoreFocus 为 false 时不归还焦点（跳转后由新页面接管，避免焦点闪回触发按钮）。 */
+function close(restoreFocus = true) {
+  if (!open.value) return
   open.value = false
   query.value = ''
   activeIndex.value = 0
+  setScrollLock(false)
+  if (restoreFocus) nextTick(() => triggerRef.value?.focus())
 }
 
 function go(id: string) {
-  close()
+  close(false)
   router.go(id)
 }
 
 /* ---------- 键盘导航 ---------- */
 
+/** 把 Tab 焦点圈在面板内（焦点陷阱）。 */
+function trapTab(e: KeyboardEvent) {
+  const panel = panelRef.value
+  if (!panel) return
+  const focusable = panel.querySelectorAll<HTMLElement>(
+    'a[href], button:not([disabled]), input:not([disabled])',
+  )
+  if (!focusable.length) return
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  const active = document.activeElement
+  if (!panel.contains(active)) {
+    e.preventDefault()
+    first.focus()
+  } else if (e.shiftKey && active === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && open.value) {
+    e.preventDefault()
     close()
     return
   }
   if (!open.value) return
+  if (e.key === 'Tab') {
+    trapTab(e)
+    return
+  }
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    activeIndex.value = Math.min(results.value.length - 1, activeIndex.value + 1)
+    activeIndex.value = Math.min(
+      Math.max(results.value.length - 1, 0),
+      activeIndex.value + 1,
+    )
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
     activeIndex.value = Math.max(0, activeIndex.value - 1)
@@ -145,12 +199,16 @@ function onGlobalKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
+  setScrollLock(false)
+})
 </script>
 
 <template>
   <!-- 触发按钮 -->
   <button
+    ref="triggerRef"
     type="button"
     class="m3-icon-button appbar-search-btn"
     aria-label="搜索（按 / 打开）"
@@ -167,9 +225,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
       aria-modal="true"
       aria-label="站内搜索"
       @keydown="onKeydown"
-      @click.self="close"
+      @click.self="close()"
     >
-      <div class="local-search__panel">
+      <div ref="panelRef" class="local-search__panel">
         <div class="local-search__input-wrap">
           <M3Icon name="search" :size="20" class="local-search__icon" />
           <input
@@ -185,7 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
             type="button"
             class="local-search__close"
             aria-label="关闭搜索"
-            @click="close"
+            @click="close()"
           >
             <M3Icon name="chevronUp" :size="16" />
           </button>
