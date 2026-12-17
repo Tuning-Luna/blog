@@ -11,8 +11,8 @@
  *   - tag 是 frontmatter 的细粒度标签，只能点卡片上的标签触发。
  *   选一级分类时 sub 置空，即「看该分类下的全部」。
  */
-import { computed, onMounted, ref, watch, watchEffect } from 'vue'
-import { useData, withBase } from 'vitepress'
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
+import { useData, useRouter, withBase } from 'vitepress'
 import {
   CATEGORIES,
   categoryOf,
@@ -27,6 +27,7 @@ import BlogCategoryFilter from './BlogCategoryFilter.vue'
 const PER_PAGE = 8
 
 const { frontmatter } = useData()
+const router = useRouter()
 
 /* 分类落地页（/posts/<分类>/）在 frontmatter 里声明预设分类。
    它必须是 ref 的**初始值**，才能参与 SSR —— 否则静态 HTML 仍是一份未筛选的完整列表，
@@ -43,28 +44,32 @@ const activeSubcategory = ref<string | null>(presetSubcategory.value)
 const activeTag = ref<string | null>(null)
 const page = ref(1)
 
-// 客户端在落地页之间跳转时 BlogList 不会重建，预设值要跟着 frontmatter 走。
-// 不带 immediate：首次挂载已由上面的初始值处理。
-watch([presetCategory, presetSubcategory], ([cat, sub]) => {
-  activeCategory.value = cat
-  activeSubcategory.value = sub
-  activeTag.value = null
-  page.value = 1
-})
-
 /* ---------- URL query 同步 ---------- */
 
-function parseQuery() {
+/**
+ * 把地址栏里的查询串套用到筛选状态上；参数缺省时回退到落地页预设
+ * （分类来自 frontmatter，见 docs/posts/<分类>/index.md）。
+ *
+ * 不能只在 onMounted 里读一次：SPA 导航不会重建 BlogList，
+ * 例如在 /posts/?cat=tools 点顶栏「Blog」回到 /posts/ 时路径相同、
+ * 只有查询串被清空 —— 不重新解析的话筛选会一直停在「工具」。
+ */
+function applyLocation() {
   if (typeof window === 'undefined') return
   const q = new URLSearchParams(window.location.search)
-  // 只在参数**存在**时覆盖：落地页的分类来自 frontmatter，
-  // 无条件赋值会被一个空查询串清掉。
   const cat = q.get('cat')
   const sub = q.get('sub')
   const tag = q.get('tag')
-  if (cat !== null) activeCategory.value = cat
-  if (sub !== null) activeSubcategory.value = sub
-  if (tag !== null) activeTag.value = tag
+  // cat / sub 只要有一个出现就整体以查询串为准（不混入落地页预设的二级），
+  // 否则回退到当前落地页的预设分类。
+  if (cat !== null || sub !== null) {
+    activeCategory.value = cat
+    activeSubcategory.value = sub
+  } else {
+    activeCategory.value = presetCategory.value
+    activeSubcategory.value = presetSubcategory.value
+  }
+  activeTag.value = tag
   const p = Number(q.get('page'))
   page.value = Number.isInteger(p) && p > 0 ? p : 1
 }
@@ -80,10 +85,32 @@ function syncQuery() {
   // 用当前 pathname（已含部署 base）而不是写死 /posts/：
   // 在分类落地页上筛选时不会跳回列表根路径。
   const path = window.location.pathname
-  window.history.replaceState(null, '', s ? `${path}?${s}` : path)
+  // 保留 history.state：VitePress 在 history.state 里存 scrollPosition，
+  // 前进/后退的 popstate 处理依赖它（state 为 null 会直接跳过恢复）。
+  window.history.replaceState(window.history.state, '', s ? `${path}?${s}` : path)
 }
 
-onMounted(parseQuery)
+let restoreRouteHook: (() => void) | null = null
+
+onMounted(() => {
+  applyLocation()
+
+  // SPA 导航不会重新挂载组件，但 VitePress 每次路由变化（点击链接、前进后退、
+  // router.go）都会调用 onAfterRouteChange —— 借此重新对齐筛选与地址栏。
+  // 先保存原钩子，卸载时还原，避免覆盖其他消费者。
+  const previous = router.onAfterRouteChange
+  const handler = async (to: string) => {
+    await previous?.(to)
+    applyLocation()
+  }
+  router.onAfterRouteChange = handler
+  restoreRouteHook = () => {
+    if (router.onAfterRouteChange === handler) router.onAfterRouteChange = previous
+  }
+})
+
+onBeforeUnmount(() => restoreRouteHook?.())
+
 watch([activeCategory, activeSubcategory, activeTag, page], syncQuery)
 
 /* ---------- 数据 ---------- */
