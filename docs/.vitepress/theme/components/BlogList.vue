@@ -289,39 +289,58 @@ function setPage(n: number) {
             </button>
           </div>
 
-          <!-- 文章列表：自适应多列的玻璃卡片 -->
+          <!-- 文章列表：自适应多列平面卡片（有封面显示 16:9 缩略图） -->
           <ul v-if="paginated.length" class="blog-list__items">
             <li v-for="p in paginated" :key="p.url">
               <article class="blog-list__item">
-                <div class="blog-list__item-meta">
-                  <time :datetime="p.date" class="blog-list__date">
-                    {{ formatDate(p.date) }}
-                  </time>
-                  <button
-                    v-if="p.category"
-                    type="button"
-                    class="blog-list__link blog-list__link--category"
-                    :class="{ 'is-active': activeCategory === p.category.slug }"
-                    @click="selectCategory({ cat: p.category.slug, sub: null })"
-                  >
-                    {{ p.category.label }}
-                  </button>
-                </div>
-                <a :href="withBase(p.url)" class="blog-list__item-title">{{ p.title }}</a>
-                <p v-if="p.description" class="blog-list__item-desc">
-                  {{ p.description }}
-                </p>
-                <div v-if="p.tags.length" class="blog-list__tags">
-                  <button
-                    v-for="t in p.tags"
-                    :key="t"
-                    type="button"
-                    class="blog-list__link"
-                    :class="{ 'is-active': activeTag === t }"
-                    @click="filterTag(t)"
-                  >
-                    #{{ t }}
-                  </button>
+                <a
+                  v-if="p.cover"
+                  class="blog-list__cover"
+                  :href="withBase(p.url)"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <img
+                    :src="withBase(p.cover)"
+                    :alt="p.title"
+                    loading="lazy"
+                    width="640"
+                    height="360"
+                  />
+                </a>
+                <div class="blog-list__item-body">
+                  <div class="blog-list__item-meta">
+                    <time :datetime="p.date" class="blog-list__date">
+                      {{ formatDate(p.date) }}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>{{ p.readingTime }} 分钟</span>
+                  </div>
+                  <a :href="withBase(p.url)" class="blog-list__item-title">{{ p.title }}</a>
+                  <p v-if="p.description" class="blog-list__item-desc">
+                    {{ p.description }}
+                  </p>
+                  <div v-if="p.category || p.tags.length" class="blog-list__tags">
+                    <button
+                      v-if="p.category"
+                      type="button"
+                      class="blog-list__link blog-list__link--category"
+                      :class="{ 'is-active': activeCategory === p.category.slug }"
+                      @click="selectCategory({ cat: p.category.slug, sub: null })"
+                    >
+                      {{ p.category.label }}
+                    </button>
+                    <button
+                      v-for="t in p.tags"
+                      :key="t"
+                      type="button"
+                      class="blog-list__link"
+                      :class="{ 'is-active': activeTag === t }"
+                      @click="filterTag(t)"
+                    >
+                      #{{ t }}
+                    </button>
+                  </div>
                 </div>
               </article>
             </li>

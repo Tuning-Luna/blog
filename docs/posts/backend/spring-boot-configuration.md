@@ -2,6 +2,7 @@
 title: Spring Boot 配置管理：从 application.yml 到类型安全绑定
 date: 2026-08-23
 description: 理顺 Spring Boot 外部化配置的优先级，并用 @ConfigurationProperties 告别散落的 @Value。
+featured: true
 tags:
   - Java
   - Spring Boot

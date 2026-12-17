@@ -2,6 +2,7 @@
 title: VitePress 自定义主题接入现有设计系统
 date: 2026-08-10
 description: 如何在 VitePress 里做完全自定义主题，并复用一套已有的 Material Design 3 设计系统。
+featured: true
 tags:
   - VitePress
   - Vue

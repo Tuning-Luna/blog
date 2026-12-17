@@ -25,6 +25,13 @@ export interface Post {
   subcategory: Category | null
   /** 估算阅读分钟数（中文 ~400 字/分，英文 ~200 词/分） */
   readingTime: number
+  /** 是否首页精选（frontmatter.featured: true） */
+  featured: boolean
+  /**
+   * 卡片封面图（以 / 开头的 public 路径，渲染时再拼 base）：
+   * 优先取 frontmatter.cover，缺省自动取正文第一张本地图片；都没有则为 null。
+   */
+  cover: string | null
 }
 
 /** 前后篇导航只需要这两项 —— 注进每一页时不必把整篇 Post 塞进去。 */
@@ -42,6 +49,8 @@ export interface PostNav {
   older: PostRef | null
   /** 下一篇（更新） */
   newer: PostRef | null
+  /** 相关文章（同标签 / 同分类，最多 3 篇） */
+  related: PostRef[]
 }
 
 /** 文章来源：docs/ 下 posts/ 的任意层级（分类文件夹最多两级，更深只作整理）。 */
@@ -105,6 +114,31 @@ function isIndexPage(url: string): boolean {
 }
 
 /**
+ * 取正文里第一张本地图片作为卡片封面。
+ * 先剥离 HTML 注释与代码围栏 —— 注释里的「截图待补」占位（如 potplayer.md）
+ * 不能被当成封面；外链图片也不收（无法保证可用性）。
+ */
+function firstImage(src: string): string | null {
+  if (!src) return null
+  const text = src
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, ' ')
+  const m = text.match(
+    /!\[[^\]]*\]\(\s*<?(\/[^)\s>]+)>?(?:\s+["'][^"']*["'])?\s*\)/,
+  )
+  return m ? m[1] : null
+}
+
+/** 封面解析：frontmatter.cover 优先（补前导 /），否则回退正文首图。 */
+function coverOf(cover: unknown, src: string): string | null {
+  if (typeof cover === 'string' && cover.trim()) {
+    const c = cover.trim()
+    return c.startsWith('/') ? c : `/${c}`
+  }
+  return firstImage(src)
+}
+
+/**
  * 把 frontmatter.date 解析成 ISO 字符串。
  *
  * 非法日期（如 2026-13-45、手误字符串）如果不在这里拦住，`toISOString()` 会抛
@@ -139,9 +173,85 @@ export function transformPosts(raw: ContentData[]): Post[] {
         category: categoryOf(parent),
         subcategory: subcategoryOf(parent, child),
         readingTime: estimateReadingTime(page.src ?? ''),
+        featured: page.frontmatter.featured === true,
+        cover: coverOf(page.frontmatter.cover, page.src ?? ''),
       }
     })
-    .sort((a, b) => +new Date(b.date) - +new Date(a.date))
+    // 同日期时按 url 升序兜底：批量发布的文章不会因文件系统顺序不同而乱序
+    .sort(
+      (a, b) =>
+        +new Date(b.date) - +new Date(a.date) || a.url.localeCompare(b.url),
+    )
+}
+
+/**
+ * 按分类多样性挑选「最新 N 篇」：同一分类最多连续 maxRun 篇。
+ *
+ * 背景：本站曾一次性发布 9 篇软件推荐，纯按日期截取会让首页清一色是同一
+ * 分类、同一天。这里顺序扫描已排序列表，连续同分类超过上限就跳过，后面的
+ * 其他分类自然补位；不回头重扫，保证结果仍按日期倒序。
+ */
+export function pickDiverse(posts: Post[], count: number, maxRun = 2): Post[] {
+  const picked: Post[] = []
+  let lastCategory: string | null = null
+  let run = 0
+  for (const p of posts) {
+    if (picked.length >= count) break
+    const cat = p.category?.slug ?? null
+    const same = cat !== null && cat === lastCategory
+    if (same && run >= maxRun) continue
+    picked.push(p)
+    if (same) {
+      run += 1
+    } else {
+      lastCategory = cat
+      run = 1
+    }
+  }
+  return picked
+}
+
+/**
+ * 相关文章：共享标签每个 2 分，同二级分类 2 分，仅同一级分类 1 分；
+ * 得分相同按日期倒序、url 升序兜底。无任何关联的文章不出现。
+ */
+export function relatedFor(
+  sortedPosts: Post[],
+  url: string,
+  limit = 3,
+): PostRef[] {
+  const current = sortedPosts.find((p) => p.url === url)
+  if (!current) return []
+  const score = (p: Post): number => {
+    const shared = p.tags.filter((t) => current.tags.includes(t)).length
+    let s = shared * 2
+    if (
+      p.subcategory &&
+      current.subcategory &&
+      p.subcategory.slug === current.subcategory.slug
+    ) {
+      s += 2
+    } else if (
+      p.category &&
+      current.category &&
+      p.category.slug === current.category.slug
+    ) {
+      s += 1
+    }
+    return s
+  }
+  return sortedPosts
+    .filter((p) => p.url !== url)
+    .map((p) => ({ p, s: score(p) }))
+    .filter((x) => x.s > 0)
+    .sort(
+      (a, b) =>
+        b.s - a.s ||
+        +new Date(b.p.date) - +new Date(a.p.date) ||
+        a.p.url.localeCompare(b.p.url),
+    )
+    .slice(0, limit)
+    .map(({ p }) => ({ url: p.url, title: p.title }))
 }
 
 /**
@@ -160,5 +270,6 @@ export function navFor(sortedPosts: Post[], url: string): PostNav | null {
     readingTime: current.readingTime,
     older: ref(sortedPosts[i + 1]),
     newer: ref(sortedPosts[i - 1]),
+    related: relatedFor(sortedPosts, url),
   }
 }

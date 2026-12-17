@@ -2,6 +2,7 @@
 title: 让 AI Agent 真正可控的四个设计原则
 date: 2026-07-28
 description: 从工程视角总结让 AI Agent 行为可预测、可审计、可回滚的设计要点。
+featured: true
 tags:
   - AI
   - Agent

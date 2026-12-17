@@ -8,8 +8,9 @@ import M3Button from './M3Button.vue'
 
 const { frontmatter, site } = useData()
 
-/* 「最新 N 篇」由 config.ts 的 transformPageData 按页注入（HOME_LATEST_COUNT），
+/* 「精选 / 最新」由 config.ts 的 transformPageData 按页注入（FEATURED / HOME_LATEST_COUNT），
    这里只负责渲染 —— 于是首页也不必 import 整份文章索引。 */
+const featured = computed<Post[]>(() => frontmatter.value.featuredPosts ?? [])
 const latest = computed<Post[]>(() => frontmatter.value.latestPosts ?? [])
 </script>
 
@@ -34,6 +35,18 @@ const latest = computed<Post[]>(() => frontmatter.value.latestPosts ?? [])
             <M3Button :href="profile.siteUrl" variant="text">个人主页</M3Button>
             <M3Button :href="profile.githubUrl" variant="text">GitHub</M3Button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选（frontmatter.featured: true，最多 3 篇） -->
+    <section v-if="featured.length" class="home-section home-featured">
+      <div class="container">
+        <header class="home-section__header">
+          <h2 class="home-section__title">精选</h2>
+        </header>
+        <div class="home-featured__grid">
+          <BlogCard v-for="p in featured" :key="p.url" :post="p" featured />
         </div>
       </div>
     </section>

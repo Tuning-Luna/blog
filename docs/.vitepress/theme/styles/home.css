@@ -101,6 +101,24 @@
   color: var(--md-sys-color-primary);
 }
 
+.home-featured__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--md-sys-spacing-lg);
+}
+
+@media (min-width: 720px) {
+  .home-featured__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-featured__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .home-latest__grid {
   display: grid;
   grid-template-columns: 1fr;
