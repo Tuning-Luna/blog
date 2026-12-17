@@ -74,6 +74,9 @@ function resolveBase(): string {
 
 const base = resolveBase()
 
+/** 社交分享默认封面：站点背景图，随 public/ 原样发布到站点根目录。 */
+const OG_IMAGE = `${SITE.url}/JSA-279k.webp`
+
 /**
  * 页面在**生产站点**上的绝对地址（供 canonical / og:url 使用）。
  * 永远用 SITE.url（已含 /blog），这样本地 base=/ 时生成的仍是线上正确的地址。
@@ -175,7 +178,10 @@ export default defineConfigWithTheme<BlogThemeConfig>({
   async transformPageData(pageData) {
     const relative = pageData.relativePath
     const url = pageUrl(relative)
-    const isPost = relative.startsWith('posts/')
+    // 只有真正的文章才算 article：分类落地页（posts/<分类>/index.md）也是
+    // posts/ 开头，但它是一份列表页，og:type 应为 website。
+    const isPost =
+      relative.startsWith('posts/') && !/(^|\/)index\.md$/.test(relative)
 
     pageData.frontmatter.head ??= []
     pageData.frontmatter.head.push(
@@ -292,7 +298,14 @@ export default defineConfigWithTheme<BlogThemeConfig>({
     // og:title / og:description / twitter:* 全部在 transformPageData 里按页生成。
     // 这里只留站点级、与页面无关的兜底项。
     ['meta', { property: 'og:site_name', content: SITE.title }],
-    ['meta', { name: 'twitter:card', content: 'summary' }],
+    ['meta', { property: 'og:locale', content: 'zh_CN' }],
+    // 社交分享卡片：全站共用一张封面（站点背景图，2048×1297）。
+    // 缺 og:image 时链接在微信/Twitter/Discord 里只剩纯文本，观感很差。
+    ['meta', { property: 'og:image', content: OG_IMAGE }],
+    ['meta', { property: 'og:image:width', content: '2048' }],
+    ['meta', { property: 'og:image:height', content: '1297' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: OG_IMAGE }],
   ],
 
   markdown: {
