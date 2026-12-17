@@ -230,3 +230,22 @@
   border: none;
   border-radius: 0;
 }
+
+/* 横向可滚动提示：PostLayout 给还有溢出内容的代码块加 .is-scrollable，
+   右侧显示渐隐遮罩（避开顶部语言标签/复制按钮，从 28px 往下开始）。
+   滚到末尾时 JS 会撤掉类名，提示随之消失。 */
+.vp-doc div[class*='language-'].is-scrollable::after {
+  content: '';
+  position: absolute;
+  top: 28px;
+  right: 1px;
+  bottom: 1px;
+  width: 36px;
+  border-radius: 0 var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--md-sys-color-surface-container-low)
+  );
+  pointer-events: none;
+}

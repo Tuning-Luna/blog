@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Content, useData, withBase } from 'vitepress'
 import type { PostNav } from '../../data/posts-core'
 import { formatDate } from '../utils/format'
 import M3Button from './M3Button.vue'
 import M3Icon from './M3Icon.vue'
+import M3IconButton from './M3IconButton.vue'
 import PostToc from './PostToc.vue'
 
 const { page, frontmatter } = useData()
@@ -22,15 +23,16 @@ const lastUpdated = computed(() => {
   return formatDate(new Date(ts).toISOString())
 })
 
-// 阅读时长 / 分类 / 前后篇由 config.ts 的 transformPageData 按页注入到 `frontmatter.blogNav`
-// （见 data/posts-core.ts 的 navFor）。所以这里不必 import 整份文章索引 ——
-// 那份数据也就不会被打进「每页都加载」的主题 chunk。
+// 阅读时长 / 分类 / 前后篇 / 相关文章由 config.ts 的 transformPageData 按页注入到
+// `frontmatter.blogNav`（见 data/posts-core.ts 的 navFor）。所以这里不必 import
+// 整份文章索引 —— 那份数据也就不会被打进「每页都加载」的主题 chunk。
 const nav = computed<PostNav | null>(() => frontmatter.value.blogNav ?? null)
 const category = computed(() => nav.value?.category ?? null)
 const subcategory = computed(() => nav.value?.subcategory ?? null)
 const readingTime = computed(() => nav.value?.readingTime ?? 0)
 const older = computed(() => nav.value?.older ?? null)
 const newer = computed(() => nav.value?.newer ?? null)
+const related = computed(() => nav.value?.related ?? [])
 
 /* ---------- TOC 滚动高亮 ---------- */
 
@@ -67,12 +69,133 @@ function setupObserver() {
   }
 }
 
-onMounted(setupObserver)
-// flush: 'post' —— 必须等新文章的 DOM 渲染完再找标题节点。
+/* ---------- 正文增强：图注 / 点击放大 / 代码横向滚动提示 ---------- */
+
+const contentRef = ref<HTMLElement | null>(null)
+const lightbox = ref<{ src: string; alt: string } | null>(null)
+const lightboxCloseRef = ref<HTMLButtonElement | null>(null)
+let lastFocused: HTMLElement | null = null
+
+/**
+ * 把正文图片包成 <figure><figcaption>：
+ * alt 同时是图注与无障碍名称（WRITING.md 要求写 alt），空 alt 只加放大能力。
+ */
+function wrapImages() {
+  const root = contentRef.value
+  if (!root) return
+  root.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+    if (img.closest('figure')) return
+    const alt = (img.getAttribute('alt') ?? '').trim()
+    img.setAttribute('tabindex', '0')
+    img.setAttribute('role', 'button')
+    img.setAttribute('aria-label', alt ? `查看大图：${alt}` : '查看大图')
+    if (!alt) return
+
+    const figure = document.createElement('figure')
+    const caption = document.createElement('figcaption')
+    caption.textContent = alt
+    const parent = img.parentElement
+    if (parent && parent.tagName === 'P' && parent.children.length === 1 && !parent.textContent?.trim()) {
+      parent.replaceWith(figure)
+    } else {
+      img.replaceWith(figure)
+    }
+    figure.append(img, caption)
+  })
+}
+
+/** 横向可滚动的代码块加 is-scrollable 类，CSS 在右侧显示渐隐提示；滚到末尾即撤掉。 */
+function markScrollableCode() {
+  const root = contentRef.value
+  if (!root) return
+  root.querySelectorAll<HTMLElement>("div[class*='language-']").forEach((block) => {
+    const pre = block.querySelector('pre')
+    if (!pre) return
+    const update = () => {
+      const more = pre.scrollWidth > pre.clientWidth + 1 &&
+        pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 1
+      block.classList.toggle('is-scrollable', more)
+    }
+    update()
+    pre.addEventListener('scroll', update, { passive: true })
+  })
+}
+
+function openLightbox(img: HTMLImageElement) {
+  lastFocused = document.activeElement as HTMLElement | null
+  lightbox.value = { src: img.currentSrc || img.src, alt: img.alt }
+  document.body.style.overflow = 'hidden'
+  nextTick(() => lightboxCloseRef.value?.focus())
+}
+
+function closeLightbox() {
+  if (!lightbox.value) return
+  lightbox.value = null
+  document.body.style.overflow = ''
+  lastFocused?.focus?.()
+  lastFocused = null
+}
+
+function onContentClick(e: MouseEvent) {
+  const t = e.target as HTMLElement
+  if (t.tagName === 'IMG') openLightbox(t as HTMLImageElement)
+}
+
+function onContentKeydown(e: KeyboardEvent) {
+  if (e.key !== 'Enter' && e.key !== ' ') return
+  const t = e.target as HTMLElement
+  if (t.tagName === 'IMG') {
+    e.preventDefault()
+    openLightbox(t as HTMLImageElement)
+  }
+}
+
+/* ---------- 阅读进度条 ---------- */
+
+const progress = ref(0)
+let ticking = false
+
+function updateProgress() {
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  progress.value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+  ticking = false
+}
+
+function onScroll() {
+  if (ticking) return
+  ticking = true
+  requestAnimationFrame(updateProgress)
+}
+
+function afterContentChange() {
+  setupObserver()
+  wrapImages()
+  markScrollableCode()
+  updateProgress()
+}
+
+onMounted(() => {
+  afterContentChange()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+
+// flush: 'post' —— 必须等新文章的 DOM 渲染完再找标题/图片节点。
 // 默认的 pre 时机在客户端切换文章时 DOM 还是上一篇的，Observer 会绑到
 // 即将被移除的旧元素上，TOC 高亮从此失效（首屏正常，所以容易漏测）。
-watch(() => page.value.relativePath, setupObserver, { flush: 'post' })
-onBeforeUnmount(() => observer?.disconnect())
+watch(
+  () => page.value.relativePath,
+  () => {
+    closeLightbox()
+    afterContentChange()
+  },
+  { flush: 'post' },
+)
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.removeEventListener('scroll', onScroll)
+  if (typeof document !== 'undefined') document.body.style.overflow = ''
+})
 
 /* ---------- 回到顶部 ---------- */
 
@@ -88,6 +211,11 @@ function scrollToTop() {
 
 <template>
   <main class="site-main post-layout">
+    <!-- 阅读进度：固定在最顶部的一条 2px 主色线 -->
+    <div class="post-progress" aria-hidden="true">
+      <div class="post-progress__bar" :style="{ transform: `scaleX(${progress})` }" />
+    </div>
+
     <!-- 正文列 -->
     <article class="post-layout__content">
       <!-- 目录（窄屏折叠）—— 必须在内容列**内部**。
@@ -155,9 +283,24 @@ function scrollToTop() {
         </div>
       </header>
 
-      <div class="vp-doc">
+      <div
+        ref="contentRef"
+        class="vp-doc"
+        @click="onContentClick"
+        @keydown="onContentKeydown"
+      >
         <Content />
       </div>
+
+      <!-- 相关文章（同标签 / 同分类，构建期算好注入 blogNav.related） -->
+      <section v-if="related.length" class="post-related" aria-label="相关文章">
+        <h2 class="post-related__title">相关文章</h2>
+        <ul class="post-related__list">
+          <li v-for="r in related" :key="r.url">
+            <a :href="withBase(r.url)">{{ r.title }}</a>
+          </li>
+        </ul>
+      </section>
 
       <!-- 前后篇 -->
       <nav v-if="older || newer" class="post-nav" aria-label="文章导航">
@@ -192,5 +335,29 @@ function scrollToTop() {
       class="back-to-top--float"
       @click="scrollToTop"
     />
+
+    <!-- 图片放大：点击正文图片打开，Esc / 点击遮罩 / 关闭按钮退出 -->
+    <Teleport to="body">
+      <div
+        v-if="lightbox"
+        class="post-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="查看图片"
+        @click.self="closeLightbox"
+        @keydown.esc="closeLightbox"
+      >
+        <button
+          ref="lightboxCloseRef"
+          type="button"
+          class="post-lightbox__close"
+          aria-label="关闭大图"
+          @click="closeLightbox"
+        >
+          ×
+        </button>
+        <img class="post-lightbox__img" :src="lightbox.src" :alt="lightbox.alt" />
+      </div>
+    </Teleport>
   </main>
 </template>

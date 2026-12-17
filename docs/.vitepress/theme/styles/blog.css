@@ -879,3 +879,115 @@
 .post-nav__card:hover .post-nav__title {
   color: var(--md-sys-color-primary);
 }
+
+/* ---------- 阅读进度条 ---------- */
+
+.post-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 101;
+  pointer-events: none;
+}
+
+.post-progress__bar {
+  height: 100%;
+  background-color: var(--md-sys-color-primary);
+  transform-origin: 0 50%;
+  transition: transform 80ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-progress__bar {
+    transition: none;
+  }
+}
+
+/* ---------- 相关文章 ---------- */
+
+.post-related {
+  margin-top: var(--md-sys-spacing-3xl);
+  padding-top: var(--md-sys-spacing-lg);
+  border-top: 1px solid var(--site-border);
+}
+
+.post-related__title {
+  margin: 0 0 var(--md-sys-spacing-xs);
+  font-family: var(--md-ref-typeface-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.post-related__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.post-related__list li {
+  border-bottom: 1px solid var(--site-border);
+}
+
+.post-related__list li:last-child {
+  border-bottom: none;
+}
+
+.post-related__list a {
+  display: block;
+  padding: 10px 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 15px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.post-related__list a:hover {
+  color: var(--md-sys-color-primary);
+}
+
+/* ---------- 图片放大（Lightbox） ---------- */
+
+.post-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--md-sys-spacing-2xl);
+  background-color: color-mix(in srgb, var(--md-sys-color-scrim) 82%, transparent);
+}
+
+.post-lightbox__img {
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1200px);
+  max-height: 88vh;
+  border-radius: var(--md-sys-shape-corner-medium);
+  box-shadow: var(--md-sys-elevation-level3);
+}
+
+.post-lightbox__close {
+  position: absolute;
+  top: var(--md-sys-spacing-lg);
+  right: var(--md-sys-spacing-lg);
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.post-lightbox__close:hover {
+  background-color: var(--md-sys-color-surface-container-highest);
+}
