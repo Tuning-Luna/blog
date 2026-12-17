@@ -38,8 +38,9 @@ export const SEARCH_STORE_FIELDS = ['title', 'titles', 'text'] as const
 /**
  * 中文友好的分词器：汉字按二元切分，其余按默认规则切分。
  *
- * 产出示例：`'用 CSS 实现玻璃拟态'` → `['用', 'css', '实现', '现玻', '玻璃', '璃拟', '拟态']`
- * （`用` 是单字片段，保留原样；`css` 是英文片段，整段保留）
+ * 产出示例：`'用 CSS 实现玻璃拟态'` → `['用', 'CSS', '实现', '现玻', '玻璃', '璃拟', '拟态']`
+ * （`用` 是单字片段，保留原样；`CSS` 是英文片段，整段保留、保持原大小写 ——
+ * 大小写折叠由 MiniSearch 的 processTerm 在分词之后统一做）
  */
 export function tokenizeCJK(text: string): string[] {
   const tokens: string[] = []
