@@ -9,7 +9,9 @@
     "build": "vitepress build docs",
     "preview": "vitepress preview docs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:content": "node scripts/check-content.mjs",
+    "check": "npm run typecheck && npm run test && npm run check:content"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # PR 只做校验（typecheck / test / 内容检查 / build），不部署。
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 # 权限：只读仓库内容，写入 Pages，请求 OIDC token（deploy-pages 需要）。
@@ -11,9 +14,9 @@ permissions:
   pages: write
   id-token: write
 
-# 同一组只允许一个部署在跑，新 push 取消旧的。
+# 同一组只允许一个部署在跑，新 push 取消旧的；PR 校验用独立的组，避免互相取消。
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
@@ -43,6 +46,14 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # 纯函数单测（搜索分词 / 分类推导 / 日期格式化 / RSS）：这些逻辑失效时是静默的。
+      - name: Test
+        run: npm test
+
+      # 内容检查：frontmatter 必填字段、日期合法性、正文 h1、图片引用 404、标签冲突。
+      - name: Check content
+        run: npm run check:content
+
       - name: Build
         run: npm run build
         env:
@@ -50,15 +61,19 @@ jobs:
           BASE_URL: /${{ github.event.repository.name }}/
 
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
 
   deploy:
     needs: build
+    # PR 只校验不部署；push main / 手动触发才发布。
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
