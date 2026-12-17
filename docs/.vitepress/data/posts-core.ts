@@ -104,6 +104,26 @@ function isIndexPage(url: string): boolean {
   return path.endsWith('/') || path.endsWith('/index')
 }
 
+/**
+ * 把 frontmatter.date 解析成 ISO 字符串。
+ *
+ * 非法日期（如 2026-13-45、手误字符串）如果不在这里拦住，`toISOString()` 会抛
+ * `RangeError: Invalid time value`，报错栈里既没有文章路径也没有原始值，排查
+ * 成本很高。这里主动抛带 url 与原值的错误，让构建/校验脚本直接指出哪篇文章。
+ */
+function toIsoDate(raw: unknown, url: string): string {
+  if (raw === undefined || raw === null || raw === '') {
+    return new Date(0).toISOString()
+  }
+  const d = raw instanceof Date ? raw : new Date(String(raw))
+  if (Number.isNaN(d.getTime())) {
+    throw new Error(
+      `[posts-core] 无法解析文章日期：${url} 的 frontmatter.date = ${JSON.stringify(raw)}（应为 YYYY-MM-DD）`,
+    )
+  }
+  return d.toISOString()
+}
+
 /** 过滤 draft 与 index 页，推导分类，按日期倒序。三个消费方共用这一份。 */
 export function transformPosts(raw: ContentData[]): Post[] {
   return raw
@@ -113,9 +133,7 @@ export function transformPosts(raw: ContentData[]): Post[] {
       return {
         url: page.url.replace(/\.html$/, ''),
         title: page.frontmatter.title || 'Untitled',
-        date: page.frontmatter.date
-          ? new Date(page.frontmatter.date).toISOString()
-          : new Date(0).toISOString(),
+        date: toIsoDate(page.frontmatter.date, page.url),
         description: page.frontmatter.description || '',
         tags: Array.isArray(page.frontmatter.tags) ? page.frontmatter.tags : [],
         category: categoryOf(parent),
