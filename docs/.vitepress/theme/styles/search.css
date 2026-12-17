@@ -143,3 +143,11 @@
   color: var(--md-sys-color-on-surface-variant);
   overflow-wrap: break-word;
 }
+
+/* 命中词高亮：主色浅底，明暗主题都成立 */
+.local-search__mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
+  color: inherit;
+}

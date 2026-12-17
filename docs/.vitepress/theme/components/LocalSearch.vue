@@ -74,6 +74,63 @@ async function ensureIndex() {
   }
 }
 
+interface TextPart {
+  text: string
+  mark: boolean
+}
+
+function queryTerms(q: string): string[] {
+  return [
+    ...new Set(
+      q
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((t) => t.toLowerCase()),
+    ),
+  ]
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** 按命中词切分文本并标出命中片段（不区分大小写，长词优先避免被短词截断） */
+function highlightParts(text: string, terms: string[]): TextPart[] {
+  if (!text) return []
+  const valid = terms.filter(Boolean).sort((a, b) => b.length - a.length)
+  if (!valid.length) return [{ text, mark: false }]
+  const re = new RegExp(`(${valid.map(escapeRegExp).join('|')})`, 'gi')
+  const parts: TextPart[] = []
+  let last = 0
+  for (const m of text.matchAll(re)) {
+    const i = m.index ?? 0
+    if (i > last) parts.push({ text: text.slice(last, i), mark: false })
+    parts.push({ text: m[0], mark: true })
+    last = i + m[0].length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), mark: false })
+  return parts
+}
+
+/** 摘要：围绕首个命中词截取（命中点前留约 30 字），再高亮全部命中词 */
+function snippetParts(text: string, terms: string[], max = 120): TextPart[] {
+  const clean = (text ?? '').replace(/\s+/g, ' ').trim()
+  if (!clean) return []
+  const lower = clean.toLowerCase()
+  let idx = -1
+  for (const t of terms) {
+    const i = lower.indexOf(t)
+    if (i !== -1 && (idx === -1 || i < idx)) idx = i
+  }
+  let start = 0
+  if (idx > 40) start = Math.max(0, idx - 30)
+  let slice = clean.slice(start, start + max)
+  if (start > 0) slice = `…${slice}`
+  if (start + max < clean.length) slice = `${slice}…`
+  return highlightParts(slice, terms)
+}
+
 const results = computed(() => {
   const q = query.value.trim()
   if (!q || !miniSearch.value) return []
@@ -82,7 +139,12 @@ const results = computed(() => {
   const found = miniSearch.value.search(q) as unknown as Array<
     SearchDoc & { score: number }
   >
-  return found.slice(0, 16)
+  const terms = queryTerms(q)
+  return found.slice(0, 16).map((r) => ({
+    ...r,
+    titleParts: highlightParts(r.title ?? '', terms),
+    snippetParts: snippetParts(r.text, terms),
+  }))
 })
 
 // 查询串变了，旧的选中下标就失效了：不重置的话，先按方向键移到第 8 条、
@@ -95,11 +157,6 @@ watch(query, () => {
 watch(results, (list) => {
   if (activeIndex.value >= list.length) activeIndex.value = 0
 })
-
-function snippet(text: string, max = 120): string {
-  const clean = (text ?? '').replace(/\s+/g, ' ').trim()
-  return clean.length > max ? `${clean.slice(0, max)}…` : clean
-}
 
 /* ---------- 打开 / 关闭 ---------- */
 
@@ -266,12 +323,20 @@ onBeforeUnmount(() => {
               @click.prevent="go(r.id)"
               @mouseenter="activeIndex = i"
             >
-              <span class="local-search__title">{{ r.title }}</span>
+              <span class="local-search__title">
+                <template v-for="(part, pi) in r.titleParts" :key="pi">
+                  <mark v-if="part.mark" class="local-search__mark">{{ part.text }}</mark>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </span>
               <span v-if="r.titles && r.titles.length" class="local-search__titles">
                 {{ (Array.isArray(r.titles) ? r.titles : [r.titles]).join(' › ') }}
               </span>
-              <span v-if="snippet(r.text)" class="local-search__snippet">
-                {{ snippet(r.text) }}
+              <span v-if="r.snippetParts.length" class="local-search__snippet">
+                <template v-for="(part, pi) in r.snippetParts" :key="pi">
+                  <mark v-if="part.mark" class="local-search__mark">{{ part.text }}</mark>
+                  <template v-else>{{ part.text }}</template>
+                </template>
               </span>
             </a>
           </li>

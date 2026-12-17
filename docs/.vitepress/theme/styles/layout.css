@@ -55,11 +55,28 @@
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--site-border);
+  transition: transform var(--md-sys-motion-duration-short3)
+    var(--md-sys-motion-easing-standard);
+}
+
+/* 向下滚动隐藏顶栏（SiteHeader 的 onScroll 控制），向上滚动/打开菜单恢复 */
+.appbar--hidden {
+  transform: translateY(-100%);
 }
 
 .appbar__inner {
   min-height: var(--site-header-height);
   padding-block: 0;
+  flex-wrap: nowrap;
+  gap: var(--md-sys-spacing-sm) var(--md-sys-spacing-md);
+}
+
+.appbar__menu-btn {
+  display: none;
+}
+
+.appbar__mobile-nav {
+  display: none;
 }
 
 .appbar__brand {
@@ -86,6 +103,77 @@
 .appbar__link.is-active {
   background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
   color: var(--md-sys-color-primary);
+}
+
+/* ---------- 移动端顶栏（单行 + 菜单） ----------
+   覆盖 vendor AppBar.css 的 max-width:680px 规则（那里把导航折成第二行，
+   顶栏高 105px）。这里改为：品牌 + 操作区单行，导航收进下拉菜单。 */
+@media (max-width: 720px) {
+  .appbar__inner {
+    min-height: 56px;
+    flex-wrap: nowrap;
+    gap: var(--md-sys-spacing-sm);
+    padding-inline: var(--md-sys-spacing-lg);
+  }
+
+  .appbar__brand {
+    min-width: 0;
+  }
+
+  .appbar__avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .appbar__name {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .appbar__nav {
+    display: none;
+  }
+
+  .appbar__actions {
+    order: 2;
+    margin-left: auto;
+    gap: 0;
+  }
+
+  .appbar__menu-btn {
+    display: inline-flex;
+  }
+
+  .appbar__mobile-nav {
+    display: flex;
+    flex-direction: column;
+    padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-md)
+      var(--md-sys-spacing-sm);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    border-bottom: 1px solid var(--site-border);
+  }
+
+  .appbar__mobile-link {
+    padding: 10px var(--md-sys-spacing-sm);
+    border-radius: 8px;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .appbar__mobile-link:hover {
+    background-color: var(--site-surface-hover);
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
+  }
+
+  .appbar__mobile-link.is-active {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+    color: var(--md-sys-color-primary);
+    font-weight: 500;
+  }
 }
 
 /* 品牌头像占位：无照片时用首字母徽标（corner-full 圆形）。 */

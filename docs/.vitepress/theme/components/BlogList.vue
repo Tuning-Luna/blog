@@ -23,8 +23,13 @@ import {
 import { data as posts } from '../../data/posts.data'
 import { formatDate } from '../utils/format'
 import BlogCategoryFilter from './BlogCategoryFilter.vue'
+import M3IconButton from './M3IconButton.vue'
 
-const PER_PAGE = 8
+/** 桌面每页 8 篇；窄屏（<720px）每页 6 篇，减少单列长滚动 */
+const DEFAULT_PER_PAGE = 8
+const MOBILE_PER_PAGE = 6
+
+type SortOrder = 'new' | 'old'
 
 const { frontmatter } = useData()
 const router = useRouter()
@@ -42,7 +47,9 @@ const presetSubcategory = computed(
 const activeCategory = ref<string | null>(presetCategory.value)
 const activeSubcategory = ref<string | null>(presetSubcategory.value)
 const activeTag = ref<string | null>(null)
+const sort = ref<SortOrder>('new')
 const page = ref(1)
+const perPage = ref(DEFAULT_PER_PAGE)
 
 /* ---------- URL query 同步 ---------- */
 
@@ -70,6 +77,7 @@ function applyLocation() {
     activeSubcategory.value = presetSubcategory.value
   }
   activeTag.value = tag
+  sort.value = q.get('sort') === 'old' ? 'old' : 'new'
   const p = Number(q.get('page'))
   page.value = Number.isInteger(p) && p > 0 ? p : 1
 }
@@ -80,6 +88,7 @@ function syncQuery() {
   if (activeCategory.value) q.set('cat', activeCategory.value)
   if (activeSubcategory.value) q.set('sub', activeSubcategory.value)
   if (activeTag.value) q.set('tag', activeTag.value)
+  if (sort.value === 'old') q.set('sort', 'old')
   if (page.value > 1) q.set('page', String(page.value))
   const s = q.toString()
   // 用当前 pathname（已含部署 base）而不是写死 /posts/：
@@ -91,9 +100,24 @@ function syncQuery() {
 }
 
 let restoreRouteHook: (() => void) | null = null
+let mq: MediaQueryList | null = null
+
+function syncPerPage() {
+  const next = mq?.matches ? MOBILE_PER_PAGE : DEFAULT_PER_PAGE
+  if (next === perPage.value) return
+  perPage.value = next
+  page.value = 1
+}
 
 onMounted(() => {
   applyLocation()
+
+  // 窄屏每页 6 篇：用 matchMedia 监听而不是只在挂载时判断，旋屏/改窗口也能跟上
+  if ('matchMedia' in window) {
+    mq = window.matchMedia('(max-width: 719px)')
+    syncPerPage()
+    mq.addEventListener('change', syncPerPage)
+  }
 
   // SPA 导航不会重新挂载组件，但 VitePress 每次路由变化（点击链接、前进后退、
   // router.go）都会调用 onAfterRouteChange —— 借此重新对齐筛选与地址栏。
@@ -109,9 +133,12 @@ onMounted(() => {
   }
 })
 
-onBeforeUnmount(() => restoreRouteHook?.())
+onBeforeUnmount(() => {
+  restoreRouteHook?.()
+  mq?.removeEventListener('change', syncPerPage)
+})
 
-watch([activeCategory, activeSubcategory, activeTag, page], syncQuery)
+watch([activeCategory, activeSubcategory, activeTag, sort, page], syncQuery)
 
 /* ---------- 数据 ---------- */
 
@@ -188,22 +215,33 @@ const categoryFacets = computed<CategoryFacet[]>(() => {
   return [...registered, ...unregistered]
 })
 
-const filtered = computed(() =>
-  posts.filter(
+const filtered = computed(() => {
+  const list = posts.filter(
     (p) =>
       (!activeCategory.value || p.category?.slug === activeCategory.value) &&
       (!activeSubcategory.value ||
         p.subcategory?.slug === activeSubcategory.value) &&
       (!activeTag.value || p.tags.includes(activeTag.value)),
-  ),
-)
+  )
+  // posts 本身按日期倒序；切换「最早」时显式按日期升序重排，同日期仍按 url 兜底
+  if (sort.value === 'old') {
+    return [...list].sort(
+      (a, b) =>
+        +new Date(a.date) - +new Date(b.date) || a.url.localeCompare(b.url),
+    )
+  }
+  return list
+})
 
 const pageCount = computed(() =>
-  Math.max(1, Math.ceil(filtered.value.length / PER_PAGE)),
+  Math.max(1, Math.ceil(filtered.value.length / perPage.value)),
 )
 
 const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE),
+  filtered.value.slice(
+    (page.value - 1) * perPage.value,
+    page.value * perPage.value,
+  ),
 )
 
 watchEffect(() => {
@@ -248,6 +286,13 @@ function clearFilters() {
   scrollToTop()
 }
 
+function setSort(next: SortOrder) {
+  if (sort.value === next) return
+  sort.value = next
+  page.value = 1
+  scrollToTop()
+}
+
 function setPage(n: number) {
   page.value = n
   scrollToTop()
@@ -277,16 +322,42 @@ function setPage(n: number) {
             />
           </details>
 
-          <!-- 筛选状态条（仅筛选时显示；标签筛选没有侧栏入口，靠它显示与清除） -->
-          <div v-if="isFiltered" class="blog-list__filterbar" role="status">
-            <span class="blog-list__filterbar-text">
-              {{ activeCategory ? `分类：${activeCategoryLabel}` : '' }}
-              {{ activeTag ? `标签：${activeTag}` : '' }}
-              · 共 {{ filtered.length }} 篇
+          <!-- 工具栏：文章数 / 筛选状态 + 排序（始终显示） -->
+          <div class="blog-list__filterbar">
+            <span class="blog-list__filterbar-text" role="status">
+              <template v-if="isFiltered">
+                <template v-if="activeCategory">分类：{{ activeCategoryLabel }}</template>
+                <template v-if="activeCategory && activeTag"> · </template>
+                <template v-if="activeTag">标签：{{ activeTag }}</template>
+                ·
+              </template>
+              共 {{ filtered.length }} 篇
             </span>
-            <button type="button" class="blog-list__clear" @click="clearFilters">
-              清除筛选
-            </button>
+            <div class="blog-list__tools">
+              <button v-if="isFiltered" type="button" class="blog-list__clear" @click="clearFilters">
+                清除筛选
+              </button>
+              <div class="blog-list__sort" role="group" aria-label="排序方式">
+                <button
+                  type="button"
+                  class="blog-list__sort-btn"
+                  :class="{ 'is-active': sort === 'new' }"
+                  :aria-pressed="sort === 'new'"
+                  @click="setSort('new')"
+                >
+                  最新
+                </button>
+                <button
+                  type="button"
+                  class="blog-list__sort-btn"
+                  :class="{ 'is-active': sort === 'old' }"
+                  :aria-pressed="sort === 'old'"
+                  @click="setSort('old')"
+                >
+                  最早
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- 文章列表：自适应多列平面卡片（有封面显示 16:9 缩略图） -->
@@ -384,5 +455,13 @@ function setPage(n: number) {
         </aside>
       </div>
     </div>
+
+    <!-- 列表页没有右侧目录栏，回到顶部按钮常驻右下角 -->
+    <M3IconButton
+      icon="chevronUp"
+      label="回到顶部"
+      class="blog-list__to-top"
+      @click="scrollToTop"
+    />
   </main>
 </template>

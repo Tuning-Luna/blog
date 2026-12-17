@@ -242,6 +242,56 @@
   background-color: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
 }
 
+.blog-list__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-spacing-md);
+}
+
+.blog-list__sort {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.blog-list__sort-btn {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface);
+  font-size: var(--site-meta-size);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+}
+
+.blog-list__sort-btn:hover {
+  color: var(--md-sys-color-on-surface);
+}
+
+.blog-list__sort-btn.is-active {
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+  color: var(--md-sys-color-primary);
+  font-weight: 500;
+}
+
+/* 列表页常驻的回到顶部按钮 */
+.blog-list__to-top {
+  position: fixed;
+  right: var(--md-sys-spacing-lg);
+  bottom: var(--md-sys-spacing-lg);
+  z-index: 40;
+  background-color: var(--site-surface-raised);
+  border: 1px solid var(--site-border);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
 /* ---------- 文章列表（自适应多列平面卡片） ---------- */
 
 .blog-list__items {

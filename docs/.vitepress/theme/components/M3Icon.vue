@@ -25,6 +25,8 @@ const STROKE: Partial<Record<IconName, string>> = {
   monitor: 'M2 4h20v12H2zM8 21h8M12 16v5',
   search: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM21 21l-4.35-4.35',
   chevronUp: 'm18 15-6-6-6 6',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  close: 'M6 6l12 12M18 6 6 18',
 }
 </script>
 

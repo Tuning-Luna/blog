@@ -8,3 +8,5 @@ export type IconName =
   | 'monitor'
   | 'search'
   | 'chevronUp'
+  | 'menu'
+  | 'close'
