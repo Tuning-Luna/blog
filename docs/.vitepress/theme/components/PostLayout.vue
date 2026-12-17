@@ -68,13 +68,21 @@ function setupObserver() {
 }
 
 onMounted(setupObserver)
-watch(() => page.value.relativePath, setupObserver)
+// flush: 'post' —— 必须等新文章的 DOM 渲染完再找标题节点。
+// 默认的 pre 时机在客户端切换文章时 DOM 还是上一篇的，Observer 会绑到
+// 即将被移除的旧元素上，TOC 高亮从此失效（首屏正常，所以容易漏测）。
+watch(() => page.value.relativePath, setupObserver, { flush: 'post' })
 onBeforeUnmount(() => observer?.disconnect())
 
 /* ---------- 回到顶部 ---------- */
 
+/**
+ * 不写 behavior —— 交给 `html { scroll-behavior: smooth }`（vendor/base.css），
+ * 它在 prefers-reduced-motion 分支里已被全局折叠为 auto；写死 'smooth' 会绕过
+ * 这条无障碍约定（与 BlogList 的处理保持一致）。
+ */
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  window.scrollTo({ top: 0 })
 }
 </script>
 
