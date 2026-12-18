@@ -349,7 +349,7 @@ function setPage(n: number) {
             </div>
           </div>
 
-          <!-- 文章列表：自适应多列平面卡片（有封面显示 16:9 缩略图） -->
+          <!-- 文章列表：自适应多列玻璃卡片（有封面显示 16:9 缩略图） -->
           <ul v-if="paginated.length" class="blog-list__items">
             <li v-for="p in paginated" :key="p.url">
               <article class="blog-list__item">

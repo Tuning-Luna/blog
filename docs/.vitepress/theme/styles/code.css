@@ -9,15 +9,17 @@
        </pre>
      </div>
    每个 span 携带 --shiki-light/--shiki-dark 变量，下面用 design-system 双通道
-   在明暗主题间切换。代码块是长读内容，用纯色 surface（不套玻璃）。
+   在明暗主题间切换。代码块是长读内容，用纯色 surface（不套玻璃），
+   但沿用全站的 16px 圆角与玻璃描边 + 顶部高光，和周围玻璃卡片统一。
    ===================================================================== */
 
 .vp-doc div[class*='language-'] {
   position: relative;
   margin-block: var(--md-sys-spacing-xl);
-  border: 1px solid var(--md-glass-border);
-  border-radius: var(--md-sys-shape-corner-medium);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-control);
   background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--site-shadow-1);
   /* 横向滚动交给内部的 pre；容器只负责裁剪圆角与固定 copy/lang/行号 */
   overflow: hidden;
   max-width: 100%;

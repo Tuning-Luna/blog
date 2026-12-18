@@ -110,10 +110,10 @@
 }
 
 /* ---------------------------------------------------------------------
-   3) 站点级排版 / 布局派生 token（简约风格统一在这里调整）
+   3) 站点级排版 / 布局 / 材质派生 token（Material You × 毛玻璃统一在这里调整）
    ---------------------------------------------------------------------
    颜色仍然只消费 vendor/tokens.css 里的 --md-sys-color-*；这里只定义
-   版式尺寸与「平面表面」的语义别名，避免各组件散落魔法数字。
+   版式尺寸、形状与玻璃材质别名，避免各组件散落魔法数字。
    --------------------------------------------------------------------- */
 :root {
   /* 版心：正文 700px（16px 字号下约 42 字/行），列表/首页 1200px */
@@ -121,9 +121,36 @@
   --site-wide-width: 1200px;
   --site-header-height: 60px;
 
-  /* 平面表面（替代原先的玻璃配方）：卡片/侧栏/面板共用同一组值 */
+  /* Material You 形状：卡片 24 / 大面板 28（extra-large）/ 控件 16 */
+  --site-radius-card: 24px;
+  --site-radius-panel: var(--md-sys-shape-corner-extra-large);
+  --site-radius-control: var(--md-sys-shape-corner-large);
+
+  /* 玻璃材质（DESIGN.md §12 标准配方）：surface 角色 × --md-glass-opacity，
+     叠 backdrop blur + saturate + 淡描边 + 顶部 1px 高光。 */
+  --site-glass-opacity-strong: 0.72;
+  --site-glass-bg: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container-low) calc(var(--md-glass-opacity) * 100%),
+    transparent
+  );
+  --site-glass-bg-strong: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container) calc(var(--site-glass-opacity-strong) * 100%),
+    transparent
+  );
+  --site-glass-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
+  --site-glass-border: var(--md-glass-border);
+  --site-glass-highlight: var(--md-glass-highlight);
+
+  /* 玻璃表面阴影：M3 elevation + 顶部高光，hover 时升一级 */
+  --site-shadow-1: var(--md-sys-elevation-level1), var(--md-glass-highlight);
+  --site-shadow-2: var(--md-sys-elevation-level2), var(--md-glass-highlight);
+  --site-shadow-3: var(--md-sys-elevation-level3), var(--md-glass-highlight);
+
+  /* 平面表面（不适合玻璃的区域，如正文/代码块）与 M3 状态层（hover/active 叠色） */
   --site-surface: var(--md-sys-color-surface-container-low);
-  --site-surface-hover: var(--md-sys-color-surface-container);
+  --site-surface-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
   --site-surface-raised: var(--md-sys-color-surface-container-high);
   --site-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
   --site-border-strong: color-mix(in srgb, var(--md-sys-color-outline-variant) 85%, transparent);

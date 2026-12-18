@@ -1,6 +1,6 @@
 /* =====================================================================
    独立页面：归档（/archive）、标签（/tags）、关于（/about，复用 doc 布局）。
-   简约风格：与列表页一致的 1200px 版心、平面表面、细描边。
+   Material You × 毛玻璃：年份玻璃面板 + tonal 药丸标签，1200px 版心。
    ===================================================================== */
 
 .page-list {
@@ -16,15 +16,15 @@
   flex-direction: column;
   gap: var(--md-sys-spacing-xs);
   padding-block: var(--md-sys-spacing-2xl) var(--md-sys-spacing-xl);
-  border-bottom: 1px solid var(--site-border);
 }
 
 .page-title {
   margin: 0;
   font-family: var(--md-ref-typeface-display);
-  font-size: clamp(28px, 3.6vw, 34px);
-  line-height: 1.25;
+  font-size: clamp(30px, 4vw, 38px);
+  line-height: 1.2;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--md-sys-color-on-surface);
 }
 
@@ -34,34 +34,46 @@
   font-size: var(--md-sys-typescale-body-medium-size);
 }
 
-/* ---------- 归档 ---------- */
+/* ---------- 归档：每个年份一张玻璃面板 ---------- */
 
 .archive-year {
-  padding-top: var(--md-sys-spacing-2xl);
+  margin-top: var(--md-sys-spacing-lg);
+  padding: var(--md-sys-spacing-lg) var(--md-sys-spacing-xl);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-1);
 }
 
 .archive-year__title {
-  margin: 0 0 var(--md-sys-spacing-sm);
+  margin: 0 0 var(--md-sys-spacing-xs);
+  padding-inline: var(--md-sys-spacing-sm);
   font-family: var(--md-ref-typeface-display);
   font-size: 22px;
   line-height: 1.4;
   font-weight: 600;
-  color: var(--md-sys-color-on-surface);
+  color: var(--md-sys-color-primary);
 }
 
 .archive-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--site-border);
 }
 
 .archive-list__item {
   display: flex;
   align-items: baseline;
   gap: var(--md-sys-spacing-md);
-  padding: 11px 0;
-  border-bottom: 1px solid var(--site-border);
+  padding: 10px var(--md-sys-spacing-sm);
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+}
+
+.archive-list__item:hover {
+  background-color: var(--site-surface-hover);
 }
 
 .archive-list__date {
@@ -80,27 +92,34 @@
   text-decoration: none;
 }
 
-.archive-list__title:hover {
+.archive-list__item:hover .archive-list__title {
   color: var(--md-sys-color-primary);
 }
 
 .archive-list__cat {
   flex: 0 0 auto;
+  padding: 2px 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 62%, transparent);
   font-size: 12px;
   color: var(--md-sys-color-on-surface-variant);
 }
 
 @media (max-width: 600px) {
+  .archive-year {
+    padding: var(--md-sys-spacing-md) var(--md-sys-spacing-lg);
+  }
+
   .archive-list__cat {
     display: none;
   }
 }
 
-/* ---------- 标签 ---------- */
+/* ---------- 标签：Material You tonal 药丸 ---------- */
 
 .tag-cloud {
   list-style: none;
-  margin: var(--md-sys-spacing-xl) 0 0;
+  margin: var(--md-sys-spacing-sm) 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -111,27 +130,38 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--site-border);
+  padding: 7px 14px;
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container-low) 78%, transparent);
+  border: 1px solid var(--site-glass-border);
   border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--site-surface);
+  box-shadow: var(--site-shadow-1);
   color: var(--md-sys-color-on-surface);
   font-size: 14px;
   line-height: 1.4;
   text-decoration: none;
   transition:
-    border-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
-    color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+    box-shadow var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .tag-cloud__item:hover {
-  border-color: var(--md-sys-color-primary);
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: var(--site-shadow-2);
+  transform: translateY(-2px);
   text-decoration: none;
 }
 
 .tag-cloud__count {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--md-sys-color-on-surface-variant);
+  color: inherit;
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-cloud__item:hover {
+    transform: none;
+  }
 }

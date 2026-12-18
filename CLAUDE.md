@@ -6,7 +6,7 @@
 
 TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写 Markdown 文章 → `git push` → GitHub Actions 自动构建并部署到 GitHub Pages。无后端、无数据库、无 CMS。
 
-视觉体系：以 **Material Design 3** 的 token 与组件为底（复用根目录 `design-system/` 资源包），站点层采用**简约平面风格**——去掉背景照片与玻璃模糊，用平面表面、细边框和统一版心突出内容（站点派生 token 在 `styles/typography.css` 的 `--site-*`）。
+视觉体系：**Material You（MD3 token + 大圆角 + tonal 药丸）× 毛玻璃**——以 `design-system/` 的 token 为底，站点层用主色/辅色/第三色派生的动态氛围背景 + 玻璃表面（`--site-glass-*` / `--site-shadow-*`，见 `styles/typography.css` 的 `--site-*`）呈现，正文阅读区保持纯色不套玻璃。
 
 ## 技术栈
 
@@ -90,14 +90,14 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 1. **一切皆 token。** 颜色/字号/圆角/间距/阴影/时长全部写 `var(--md-*)`，NEVER 硬编码 hex/rgba 字面量（唯一例外：`design-system/theme/tokens.css` 内的高光与滚动条 token 定义处）。
 2. **颜色是角色不是值。** 用 `--md-sys-color-primary` 表达语义，不关心具体 hex。换种子色后全站自动换肤。
 3. **禁手改 `design-system/theme/colors.css`**（生成物）。改品牌色走 `SEED_COLOR=#hex npx tsx design-system/scripts/gen-theme.mjs`。
-4. **玻璃标准配方**（仅 vendor 组件保留；**站点层已改为简约平面风格，新样式不要再套玻璃**，改用 `--site-surface` / `--site-border`）：
+4. **玻璃标准配方**（站点层重新启用：顶栏、Hero、卡片、侧栏、搜索面板、归档面板等；正文阅读区与代码块仍用纯色 surface）：
    ```css
    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-low) calc(var(--md-glass-opacity) * 100%), transparent);
    -webkit-backdrop-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
    backdrop-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
    border: 1px solid var(--md-glass-border);
    ```
-   阴影固定追加 `var(--md-glass-highlight)`。NEVER 用 `opacity:`/rgba 做玻璃底；NEVER 玻璃嵌套玻璃；长文阅读容器（正文、代码块）不套玻璃。站点层的 `.post-nav__card` 等已显式覆盖掉 vendor 的玻璃与 hover 抬升。
+   阴影固定追加 `var(--md-glass-highlight)`。NEVER 用 `opacity:`/rgba 做玻璃底；NEVER 玻璃嵌套玻璃；长文阅读容器（正文、代码块）不套玻璃。站点层统一用派生 token 写配方：`--site-glass-bg` / `--site-glass-bg-strong` / `--site-glass-filter` / `--site-glass-border` / `--site-shadow-1..3`，不要在各组件里重复四行字面量。**玻璃必须叠在 `.site-bg` 的动态氛围背景上**（否则看不出模糊）。
 5. **主题双通道。** 任何主题感知的新 token/规则都要成对写：
    ```css
    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { … } }
@@ -109,13 +109,13 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 8. **动效。** 只消费 MD3 motion token；所有动画必须有 `prefers-reduced-motion` 分支（base.css 有全局折叠，新增动画仍应自补）。
 9. **M3 组件**是 Vue 重写的（`theme/vendor/components/*.css` 复用，DOM 结构按设计系统契约）。改组件样式改 CSS；新增组件 `m3-` 前缀 + BEM + 只消费 token。
 10. **适配优先。** 需要新样式时先看 design-system / vendor 是否已有；改动前必须说明原因、最小改动、验证不破坏其他页面。
-11. **站点派生 token（`--site-*`）**：版心 `--site-content-width: 700px` / `--site-wide-width: 1200px` / `--site-header-height: 60px`、表面 `--site-surface` / `--site-surface-hover` / `--site-surface-raised`、边框 `--site-border` / `--site-border-strong`、字号层级 `--site-h1..h4-size/line-height` / `--site-card-title-size` / `--site-meta-size`。这些在 `styles/typography.css` 里由 `--md-sys-color-*` 角色派生，浅/深色自动跟随；**改版式只调这些 token，不要再引入新的硬编码尺寸**。
+11. **站点派生 token（`--site-*`）**：版心 `--site-content-width: 700px` / `--site-wide-width: 1200px` / `--site-header-height: 60px`；Material You 形状 `--site-radius-card: 24px` / `--site-radius-panel`（extra-large 28px）/ `--site-radius-control`（16px）；玻璃材质 `--site-glass-bg` / `--site-glass-bg-strong` / `--site-glass-filter` / `--site-glass-border` / `--site-glass-highlight`；阴影 `--site-shadow-1..3`（elevation + 顶部高光）；状态层 `--site-surface-hover`（on-surface 8% 叠色）；字号层级 `--site-h1..h4-size/line-height` / `--site-card-title-size` / `--site-meta-size`。这些在 `styles/typography.css` 里由 `--md-*` 角色派生，浅/深色自动跟随；**改版式只调这些 token，不要再引入新的硬编码尺寸**。
 
 ## 主题架构要点
 
 - **完全自定义主题**（`theme/index.ts` 只导出 `{ Layout }`），不 `extends` DefaultTheme，**不做全局组件注册** ——
   所有组件在各文件显式 import（依赖可见，也不会把组件拖进「每页都加载」的主题 chunk）。`<Content />` 渲染 Markdown。
-- **站点背景**：简约风格已移除照片背景，`Layout.vue` 只渲染一个空的 `.site-bg` 纯 token 层（近纯色 + 极轻的主色径向渐变，见 `styles/layout.css`）；`JSA-279k.webp` 仅作 `og:image` 与 JSON-LD 的默认分享图。
+- **站点背景**：`Layout.vue` 渲染一个空的 `.site-bg` 纯 token 氛围层（`styles/layout.css`）：由 primary / tertiary / secondary / primary-container 四个径向光晕叠在 `background` 上，明暗主题自动换色，为所有玻璃表面提供「可被模糊的颜色」；`JSA-279k.webp` 仅作 `og:image` 与 JSON-LD 的默认分享图。
 - **布局分发**（`Layout.vue`）：`frontmatter.layout` 显式指定（`home` / `blog` / `archive` / `tags` / `post`），或 `posts/*` 自动识别为 `post`，其余为 `doc`。`BlogList` / `ArchiveList` / `TagList` 是仅有的三个需要整份文章索引的组件，全部 `defineAsyncComponent` 懒加载。
 - **三态主题**：`theme/composables/useTheme.ts` + config head 内联脚本，localStorage 键 `tuningluna-blog-theme`（两处必须一致）。`appearance: false` 已关闭 VitePress 内置切换。
 - **TOC 依赖 `markdown.headers: true`**（config 已开，别删）。
@@ -220,10 +220,13 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 `posts/index.md` 用 `layout: blog`，由 `Layout.vue` 直接渲染 `<BlogList />`，
 **不经过 `.doc-layout > .container > .vp-doc`**（那条分支会把整页锁死在 760px 并让 Markdown 排版渗进组件）。
 页面本体是「内容列 + ≥1200px 才出现的右侧粘性分类栏」，窄屏退回内容列顶部的吸顶折叠面板
-（`sticky` 在顶栏下方，与文章页 `.post-toc` / `.post-toc-mobile` 同一套做法）；文章卡片用
+（`sticky` 在顶栏下方，与文章页 `.post-toc` / `.post-toc-mobile` 同一套做法）；分类栏与筛选栏是玻璃面板，
+分类项是 Material You 药丸（当前项 secondary-container）。文章卡片用
 `grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr))` 自适应列数，
-卡片可带 16:9 封面（`post.cover`，取 `frontmatter.cover` 或正文第一张图），工具栏常驻筛选状态与排序切换（**不设「清除筛选」按钮**：分类面板有「全部」项，再点一次当前分类/标签即可取消），
-右下角有「回到顶部」按钮。封面/标题等样式细节统一走 `--site-*` token（见 `styles/blog.css`）。
+卡片为 24px 圆角玻璃卡（hover 抬升到 elev2 + 封面图微放大），可带 16:9 封面（`post.cover`，取 `frontmatter.cover` 或正文第一张图），
+分类/标签是 tonal 药丸（分类 primary-container，标签 surface-container 浅底）；
+工具栏常驻筛选状态与排序切换（**不设「清除筛选」按钮**：分类面板有「全部」项，再点一次当前分类/标签即可取消），
+右下角有玻璃「回到顶部」按钮。样式细节统一走 `--site-*` token（见 `styles/blog.css`）。
 
 > ⚠️ 分类是从文章 `url` 的路径段推导的（`posts.data.ts` 的 `pathOf`）——
 > 因为 `createContentLoader` 只给 `url`，页面数据里没有文件路径（`src` 是 Markdown 原文，不是路径）。
@@ -232,15 +235,16 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 ### 文章页与交互要点
 
-- **PostLayout**：顶部 2px 阅读进度条（rAF 更新 `scaleX`，reduced-motion 下取消过渡）、右侧粘性目录（≥1200px）、
+- **PostLayout**：顶部 2px 阅读进度条（primary → tertiary 渐变，rAF 更新 `scaleX`，reduced-motion 下取消过渡）、右侧玻璃粘性目录（≥1200px，当前项是 secondary-container 药丸）、
+  文章头是一张 28px 圆角玻璃卡（含主色氛围光），正文阅读区保持纯色不套玻璃、
   正文图片自动包 `<figure>` + `<figcaption>`（有 alt 时）并支持点击/Enter 打开 lightbox（Esc 或点遮罩关闭，关闭后归还焦点）、
   代码块横向溢出时加 `.is-scrollable`（右侧渐隐提示，见 `styles/code.css`）、相关文章（`blogNav.related`，最多 3 篇）、
-  上下篇导航（`.post-nav__card` 覆盖了 vendor 的玻璃样式）。
-- **HomeLayout**：无卡片 Hero（头像 / 名称 / `site.description` / 查看博客、个人主页、GitHub 按钮）+ 直接接在下方的最新文章网格（`latestPosts`，6 篇，`pickDiverse` 保证同分类不连续超过 2 篇，无分区标题、无分类入口、无精选）。已移除旧的滚动 reveal / spotlight。
+  上下篇导航（玻璃卡片，hover 抬升一级）。
+- **HomeLayout**：大圆角玻璃 Hero（头像带主色环 / 名称 / `site.description` / 查看博客 filled + 个人主页、GitHub tonal 按钮，卡片内有主色/第三色氛围光）+ 直接接在下方的最新文章网格（`latestPosts`，6 篇，`pickDiverse` 保证同分类不连续超过 2 篇，无分区标题、无分类入口、无精选）。已移除旧的滚动 reveal / spotlight。
 - **BlogCard**：可选封面（`withBase(post.cover)`，16:9，`loading="lazy"`，`object-position: top center`）、标题、描述、`日期 · N 分钟`、分类胶囊、标签链接。
 - **LocalSearch**：标题/摘要按查询词切分并高亮（`.local-search__mark`），摘要围绕首个命中截取约 120 字。
 - **ArchiveList / TagList**：直接消费 `posts.data`（因此异步加载），归档按年份分组，标签按使用次数降序、次数相同按字母序；标签项链接到 `/posts/?tag=…`。
-- **SiteHeader / SiteFooter**：顶栏在 `scrollY > 120` 且继续下滚时隐藏、上滚出现（菜单打开时保持可见），窄屏单行 + 下拉菜单；页脚只有版权一行，居中。
+- **SiteHeader / SiteFooter**：玻璃顶栏（surface-container 玻璃底 + 模糊 + 底部玻璃描边，无阴影），在 `scrollY > 120` 且继续下滚时隐藏、上滚出现（菜单打开时保持可见），窄屏单行 + 玻璃下拉菜单；当前导航项是 secondary-container 药丸。页脚只有版权一行、居中，同样是玻璃条。
 
 ## 如何创建新文章
 

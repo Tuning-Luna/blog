@@ -3,16 +3,31 @@
    .site-bg 与 .appbar 的玻璃样式来自 design-system（此处只补站点追加规则）。
    ===================================================================== */
 
-/* 站点背景层 —— design-system 的 .site-bg 原本承载一张全屏模糊照片。
-   简约风格下不再加载图片：改成 token 派生的近纯色底 + 顶部极轻的主色晕染。
-   好处是正文/卡片的对比度不再随照片明暗波动（浅色主题同样稳定），
-   也去掉了整页 backdrop-filter 带来的合成开销。 */
+/* 站点背景层 —— Material You 动态色彩氛围：
+   由主色 / 辅色 / 第三色角色派生的四团柔和光晕 + 底色，明暗主题自动换色。
+   这层「有颜色可模糊」的底是毛玻璃可见的前提（DESIGN.md §12.2），
+   也让顶栏、卡片、侧栏的 backdrop-filter 真正读作玻璃。 */
 .site-bg {
   background:
     radial-gradient(
-      960px 420px at 18% -10%,
-      color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent),
+      52% 46% at 8% -6%,
+      color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      42% 42% at 96% 2%,
+      color-mix(in srgb, var(--md-sys-color-tertiary) 22%, transparent),
       transparent 70%
+    ),
+    radial-gradient(
+      50% 46% at 88% 94%,
+      color-mix(in srgb, var(--md-sys-color-secondary) 20%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      42% 42% at 2% 90%,
+      color-mix(in srgb, var(--md-sys-color-primary-container) 34%, transparent),
+      transparent 74%
     ),
     var(--md-sys-color-background);
 }
@@ -45,16 +60,12 @@
 
 /* ---------- AppBar 追加样式 ---------- */
 
-/* 简约顶栏：固定高度、纯色半透明底 + 轻模糊 + 细分隔线（不再是玻璃高光）。 */
+/* 玻璃顶栏：surface-container 玻璃底 + 标准模糊配方，底部玻璃描边（DESIGN.md §12.3 顶栏无阴影）。 */
 .appbar {
-  background-color: color-mix(
-    in srgb,
-    var(--md-sys-color-background) 88%,
-    transparent
-  );
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--site-border);
+  background-color: var(--site-glass-bg-strong);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border-bottom: 1px solid var(--site-glass-border);
   transition: transform var(--md-sys-motion-duration-short3)
     var(--md-sys-motion-easing-standard);
 }
@@ -89,8 +100,8 @@
 }
 
 .appbar__link {
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 6px 14px;
+  border-radius: var(--md-sys-shape-corner-full);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -100,9 +111,10 @@
   background-color: var(--site-surface-hover);
 }
 
+/* Material You 导航指示器：secondary-container 药丸（on-secondary-container 文字） */
 .appbar__link.is-active {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 /* ---------- 移动端顶栏（单行 + 菜单） ----------
@@ -146,18 +158,20 @@
     display: inline-flex;
   }
 
+  /* 下拉菜单嵌在已经模糊的 .appbar 里：不能再套 backdrop-filter（玻璃嵌套玻璃），
+     用不透明 surface-container 拍平即可。 */
   .appbar__mobile-nav {
     display: flex;
     flex-direction: column;
     padding: var(--md-sys-spacing-xs) var(--md-sys-spacing-md)
       var(--md-sys-spacing-sm);
-    background-color: var(--md-sys-color-surface-container-lowest);
-    border-bottom: 1px solid var(--site-border);
+    background-color: var(--md-sys-color-surface-container);
+    border-bottom: 1px solid var(--site-glass-border);
   }
 
   .appbar__mobile-link {
-    padding: 10px var(--md-sys-spacing-sm);
-    border-radius: 8px;
+    padding: 10px var(--md-sys-spacing-md);
+    border-radius: var(--md-sys-shape-corner-full);
     color: var(--md-sys-color-on-surface-variant);
     font-size: 15px;
     text-decoration: none;
@@ -170,8 +184,8 @@
   }
 
   .appbar__mobile-link.is-active {
-    background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-    color: var(--md-sys-color-primary);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
     font-weight: 500;
   }
 }
@@ -193,16 +207,6 @@
   user-select: none;
 }
 
-/* 当前页导航项：primary 文字 + 状态层背景。 */
-.appbar__link.is-active {
-  background-color: color-mix(
-    in srgb,
-    var(--md-sys-color-primary) 12%,
-    transparent
-  );
-  color: var(--md-sys-color-primary);
-}
-
 .appbar__social {
   display: inline-flex;
   align-items: center;
@@ -216,7 +220,7 @@
 }
 
 .appbar__social:hover {
-  background-color: var(--md-sys-color-surface-container-high);
+  background-color: var(--site-surface-hover);
   color: var(--md-sys-color-on-surface);
   text-decoration: none;
 }
@@ -227,8 +231,10 @@
   position: relative;
   z-index: 1;
   margin-top: var(--md-sys-spacing-4xl);
-  border-top: 1px solid var(--site-border);
-  background-color: transparent;
+  border-top: 1px solid var(--site-glass-border);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
 }
 
 .site-footer .container {
@@ -252,7 +258,8 @@
 
 /* ---------- 页面内通用块 ---------- */
 
-/* 文章/文档正文列：读文宽度，居中，长文容器用纯色不套玻璃（AGENT-GUIDE §13）。 */
+/* 文章/文档正文列：读文宽度，居中。正文容器不套玻璃（DESIGN.md §13），
+   但 doc 布局（关于页）是一张短内容卡片，给一层轻玻璃面板与全站统一。 */
 .doc-layout {
   display: flex;
   justify-content: center;
@@ -260,7 +267,25 @@
 }
 
 .doc-layout .container {
-  max-width: var(--site-content-width);
+  max-width: 780px;
+  padding: var(--md-sys-spacing-3xl);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-1);
+}
+
+@media (max-width: 720px) {
+  .doc-layout {
+    padding-block: var(--md-sys-spacing-lg);
+    padding-inline: var(--md-sys-spacing-md);
+  }
+
+  .doc-layout .container {
+    padding: var(--md-sys-spacing-xl);
+  }
 }
 
 .doc-layout .vp-doc {

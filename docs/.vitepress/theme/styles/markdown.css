@@ -203,10 +203,10 @@
   margin-block: var(--md-sys-spacing-xl);
   padding: var(--md-sys-spacing-md) var(--md-sys-spacing-xl);
   border-inline-start: 4px solid var(--md-sys-color-primary);
-  border-radius: 0 var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) 0;
+  border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0;
   background-color: color-mix(
     in srgb,
-    var(--md-sys-color-surface-container-low) 60%,
+    var(--md-sys-color-surface-container-low) 66%,
     transparent
   );
   color: var(--md-sys-color-on-surface-variant);
@@ -262,8 +262,9 @@
 
 .vp-doc img {
   margin-block: var(--md-sys-spacing-xl);
-  border-radius: var(--md-sys-shape-corner-medium);
-  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius-control);
+  border: 1px solid var(--site-glass-border);
+  box-shadow: var(--site-shadow-1);
   max-width: 100%;
   height: auto;
   cursor: zoom-in;
@@ -318,13 +319,14 @@
 .vp-doc .custom-block {
   margin-block: var(--md-sys-spacing-xl);
   padding: var(--md-sys-spacing-lg) var(--md-sys-spacing-xl);
-  border-radius: var(--md-sys-shape-corner-medium);
-  border: 1px solid var(--md-glass-border);
+  border-radius: var(--md-sys-shape-corner-large);
+  border: 1px solid var(--site-glass-border);
   background-color: color-mix(
     in srgb,
-    var(--md-sys-color-surface-container-low) 70%,
+    var(--md-sys-color-surface-container-low) 72%,
     transparent
   );
+  box-shadow: var(--site-shadow-1);
 }
 
 .vp-doc .custom-block .custom-block-title {

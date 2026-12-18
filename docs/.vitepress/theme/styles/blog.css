@@ -1,7 +1,8 @@
 /* =====================================================================
    Blog：列表页（BlogList）+ 文章卡（BlogCard）+ 文章页（PostLayout）。
-   简约风格：平面表面（--site-surface + 1px 描边），去掉玻璃模糊与高光；
-   全部颜色/尺寸来自 --md-* 与站点派生 token（styles/typography.css）。
+   Material You × 毛玻璃：大圆角玻璃卡片（--site-glass-* / --site-shadow-*）、
+   M3 tonal 药丸（分类/标签/排序/导航指示器）、hover 抬升一级；
+   正文阅读区不套玻璃。全部颜色/尺寸来自 --md-* 与站点派生 token。
    ===================================================================== */
 
 /* ---------- 列表页 ---------- */
@@ -53,7 +54,7 @@
   }
 }
 
-/* 侧栏面板：平面表面 + 细描边（无玻璃、无阴影） */
+/* 侧栏面板：玻璃 + extra-large 圆角 + elev1 高光（DESIGN.md §12.3 侧栏大面板） */
 .blog-list__rail-panel {
   display: flex;
   flex-direction: column;
@@ -61,9 +62,12 @@
   min-height: 0;
   overflow-y: auto;
   padding: var(--md-sys-spacing-lg);
-  background-color: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-1);
 }
 
 .blog-list__rail-eyebrow {
@@ -79,9 +83,12 @@
   top: calc(var(--site-header-height) + var(--md-sys-spacing-sm));
   z-index: 30;
   margin-bottom: var(--md-sys-spacing-md);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--md-sys-color-surface-container-lowest);
+  background-color: var(--site-glass-bg-strong);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
 }
 
 .blog-filter-mobile__summary {
@@ -161,9 +168,9 @@
   justify-content: space-between;
   gap: var(--md-sys-spacing-sm);
   width: 100%;
-  padding: 7px var(--md-sys-spacing-sm);
+  padding: 8px var(--md-sys-spacing-md);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--md-sys-shape-corner-full);
   background-color: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface);
@@ -180,10 +187,10 @@
   color: var(--md-sys-color-on-surface);
 }
 
-/* 当前生效的那个筛选 */
+/* 当前生效的那个筛选：M3 navigation drawer 药丸指示器 */
 .blog-cat-filter__item.is-active {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
   font-weight: 500;
 }
 
@@ -214,9 +221,12 @@
   gap: var(--md-sys-spacing-sm) var(--md-sys-spacing-md);
   margin-bottom: var(--md-sys-spacing-md);
   padding: var(--md-sys-spacing-sm) var(--md-sys-spacing-md);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--site-surface);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
 }
 
 .blog-list__filterbar-text {
@@ -234,15 +244,15 @@
 .blog-list__sort {
   display: inline-flex;
   padding: 2px;
-  border: 1px solid var(--site-border);
-  border-radius: 8px;
-  background-color: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container) 55%, transparent);
 }
 
 .blog-list__sort-btn {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-ref-typeface);
@@ -256,26 +266,37 @@
 
 .blog-list__sort-btn:hover {
   color: var(--md-sys-color-on-surface);
+  background-color: var(--site-surface-hover);
 }
 
 .blog-list__sort-btn.is-active {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
   font-weight: 500;
 }
 
-/* 列表页常驻的回到顶部按钮 */
+/* 列表页常驻的回到顶部按钮：玻璃圆形悬浮按钮 */
 .blog-list__to-top {
   position: fixed;
   right: var(--md-sys-spacing-lg);
   bottom: var(--md-sys-spacing-lg);
   z-index: 40;
-  background-color: var(--site-surface-raised);
-  border: 1px solid var(--site-border);
-  box-shadow: var(--md-sys-elevation-level1);
+  background-color: var(--site-glass-bg-strong);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  box-shadow: var(--site-shadow-2);
+  transition:
+    box-shadow var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
-/* ---------- 文章列表（自适应多列平面卡片） ---------- */
+.blog-list__to-top:hover {
+  box-shadow: var(--site-shadow-3);
+  transform: translateY(-2px);
+}
+
+/* ---------- 文章列表（自适应多列玻璃卡片） ---------- */
 
 .blog-list__items {
   list-style: none;
@@ -283,7 +304,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: var(--md-sys-spacing-md);
+  gap: var(--md-sys-spacing-lg);
   align-items: stretch;
 }
 
@@ -292,17 +313,22 @@
   flex-direction: column;
   padding: 0;
   overflow: hidden;
-  background-color: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
   transition:
-    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
-    border-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+    box-shadow var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
 .blog-list__item:hover {
-  background-color: var(--site-surface-hover);
   border-color: var(--site-border-strong);
+  box-shadow: var(--site-shadow-2);
+  transform: translateY(-3px);
 }
 
 .blog-list__cover {
@@ -310,7 +336,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background-color: var(--md-sys-color-surface-container);
-  border-bottom: 1px solid var(--site-border);
+  border-bottom: 1px solid var(--site-glass-border);
 }
 
 .blog-list__cover img {
@@ -319,6 +345,11 @@
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  transition: transform var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.blog-list__item:hover .blog-list__cover img {
+  transform: scale(1.04);
 }
 
 .blog-list__item-body {
@@ -374,41 +405,56 @@
   padding-top: var(--md-sys-spacing-xs);
 }
 
-/* 分类：主色浅底胶囊；标签：纯文字 #tag —— 两种角色在视觉上明确区分 */
+/* 分类：M3 primary-container 药丸；标签：surface-container 浅底药丸 —— 两种角色明确区分 */
 .blog-list__link {
-  padding: 0;
-  border: none;
-  background: transparent;
+  padding: 2px 9px;
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 62%, transparent);
   font-family: var(--md-ref-typeface);
-  font-size: var(--site-meta-size);
-  line-height: var(--site-meta-line-height);
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--md-sys-color-on-surface-variant);
   cursor: pointer;
-  transition: color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+  transition:
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .blog-list__link:hover {
   color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  border-color: transparent;
 }
 
 .blog-list__link--category {
   padding: 2px 10px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-  color: var(--md-sys-color-primary);
+  border-color: transparent;
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   font-size: 12px;
   font-weight: 500;
+}
+
+.blog-list__link--category:hover {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  filter: brightness(0.97);
 }
 
 .blog-list__link.is-active {
   background-color: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
+  border-color: transparent;
 }
 
 .blog-list__empty {
   padding: var(--md-sys-spacing-2xl);
-  border: 1px dashed var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px dashed var(--site-glass-border);
+  border-radius: var(--site-radius-card);
   color: var(--md-sys-color-on-surface-variant);
   text-align: center;
 }
@@ -424,21 +470,26 @@
 }
 
 .blog-list__page-btn {
-  height: 36px;
+  height: 38px;
   padding-inline: var(--md-sys-spacing-lg);
-  border: 1px solid var(--site-border);
-  border-radius: 8px;
-  background-color: var(--site-surface);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--md-sys-shape-corner-full);
+  box-shadow: var(--site-shadow-1);
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-ref-typeface);
   font-size: 14px;
   cursor: pointer;
-  transition: background-color var(--md-sys-motion-duration-short2)
-    var(--md-sys-motion-easing-standard);
+  transition:
+    box-shadow var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .blog-list__page-btn:hover:not(:disabled) {
-  background-color: var(--site-surface-hover);
+  background-color: var(--site-glass-bg-strong);
+  box-shadow: var(--site-shadow-2);
 }
 
 .blog-list__page-btn:disabled {
@@ -452,24 +503,29 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* ---------- 文章卡（首页 / 精选） ---------- */
+/* ---------- 文章卡（首页） ---------- */
 
 .blog-card {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
   overflow: hidden;
   transition:
-    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
-    border-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+    box-shadow var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
 .blog-card:hover {
-  background-color: var(--site-surface-hover);
   border-color: var(--site-border-strong);
+  box-shadow: var(--site-shadow-2);
+  transform: translateY(-3px);
 }
 
 /* 封面：16:9 等比裁剪，无图文章自动省略 */
@@ -478,7 +534,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background-color: var(--md-sys-color-surface-container);
-  border-bottom: 1px solid var(--site-border);
+  border-bottom: 1px solid var(--site-glass-border);
 }
 
 .blog-card__cover img {
@@ -487,6 +543,11 @@
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  transition: transform var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.blog-card:hover .blog-card__cover img {
+  transform: scale(1.04);
 }
 
 .blog-card__body {
@@ -542,34 +603,46 @@
   padding-top: var(--md-sys-spacing-xs);
 }
 
-/* 分类：主色浅底胶囊；标签：纯文字 */
+/* 分类：primary-container 药丸；标签：surface-container 浅底药丸 */
 .blog-card__cat {
   display: inline-flex;
   align-items: center;
   padding: 2px 10px;
   border-radius: var(--md-sys-shape-corner-full);
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.6;
   text-decoration: none;
+  transition: filter var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .blog-card__cat:hover {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
+  filter: brightness(0.96);
   text-decoration: none;
 }
 
 .blog-card__tag {
-  font-size: var(--site-meta-size);
-  line-height: var(--site-meta-line-height);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 62%, transparent);
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--md-sys-color-on-surface-variant);
   text-decoration: none;
+  transition:
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .blog-card__tag:hover {
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  border-color: transparent;
+  color: var(--md-sys-color-on-primary-container);
   text-decoration: none;
 }
 
@@ -593,10 +666,10 @@
   max-width: var(--site-content-width);
 }
 
-/* 文章顶部「返回列表」 */
+/* 文章顶部「返回列表」：text 按钮自带 padding，负外边距让文字与内容左缘对齐 */
 .post-back {
   margin-bottom: var(--md-sys-spacing-md);
-  margin-inline-start: calc(var(--md-sys-spacing-xl) * -1);
+  margin-inline-start: calc(var(--md-sys-spacing-md) * -1);
 }
 
 /* 桌面右侧目录 */
@@ -623,9 +696,12 @@
   min-height: 0;
   overflow-y: auto;
   padding: var(--md-sys-spacing-md);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--site-surface);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-1);
 }
 
 .post-toc__eyebrow {
@@ -648,9 +724,11 @@
   bottom: var(--md-sys-spacing-lg);
   z-index: 40;
   display: none;
-  background-color: var(--site-surface-raised);
-  border: 1px solid var(--site-border);
-  box-shadow: var(--md-sys-elevation-level1);
+  background-color: var(--site-glass-bg-strong);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  box-shadow: var(--site-shadow-2);
 }
 
 @media (max-width: 1199px) {
@@ -676,13 +754,12 @@
 
 .toc-list__link {
   display: block;
-  padding: 5px var(--md-sys-spacing-sm);
-  border-radius: 6px;
+  padding: 6px var(--md-sys-spacing-md);
+  border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface-variant);
   font-size: 13.5px;
   line-height: 1.5;
   text-decoration: none;
-  border-inline-start: 2px solid transparent;
   transition:
     color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
     background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
@@ -694,9 +771,10 @@
   text-decoration: none;
 }
 
+/* M3 当前项药丸指示器 */
 .toc-list__link--active {
-  color: var(--md-sys-color-primary);
-  border-inline-start-color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
   font-weight: 500;
 }
 
@@ -704,9 +782,12 @@
 .post-toc-mobile {
   width: 100%;
   margin: 0 0 var(--md-sys-spacing-lg);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--site-surface);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
 }
 
 .post-toc-mobile__summary {
@@ -742,13 +823,47 @@
   }
 }
 
-/* ---------- 文章头 ---------- */
+/* ---------- 文章头：玻璃卡片 ---------- */
 
 .post-header {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--md-sys-spacing-sm);
   margin-bottom: var(--md-sys-spacing-2xl);
+  padding: var(--md-sys-spacing-2xl);
+  overflow: hidden;
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-1);
+}
+
+/* 卡片内 Material You 氛围光（左上主色晕染） */
+.post-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    70% 100% at 0% 0%,
+    color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent),
+    transparent 70%
+  );
+}
+
+.post-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 720px) {
+  .post-header {
+    padding: var(--md-sys-spacing-xl);
+  }
 }
 
 .post-header__categories {
@@ -763,14 +878,15 @@
   line-height: 1.6;
   padding: 2px 10px;
   border-radius: var(--md-sys-shape-corner-full);
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   text-decoration: none;
+  transition: filter var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .post-header__category:hover {
   text-decoration: none;
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
+  filter: brightness(0.96);
 }
 
 .post-header__title {
@@ -816,14 +932,23 @@
 }
 
 .post-header__tag {
-  font-size: var(--site-meta-size);
-  line-height: var(--site-meta-line-height);
+  padding: 2px 9px;
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 62%, transparent);
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--md-sys-color-on-surface-variant);
   text-decoration: none;
+  transition:
+    background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .post-header__tag:hover {
-  color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-primary-container);
+  border-color: transparent;
+  color: var(--md-sys-color-on-primary-container);
   text-decoration: none;
 }
 
@@ -842,27 +967,29 @@
   }
 }
 
-/* 覆盖 vendor Card.css 的玻璃/抬升，保持平面风格 */
+/* 前后篇：玻璃卡片，hover 抬升一级（DESIGN.md 卡片配方） */
 .post-nav__card {
   display: flex;
   flex-direction: column;
   gap: var(--md-sys-spacing-xs);
   padding: var(--md-sys-spacing-lg);
-  background-color: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
   text-decoration: none;
-  transition: border-color var(--md-sys-motion-duration-short2)
-    var(--md-sys-motion-easing-standard);
+  transition:
+    box-shadow var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    transform var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-decelerate),
+    border-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }
 
 .post-nav__card:hover {
-  transform: none;
-  box-shadow: none;
   border-color: var(--site-border-strong);
+  box-shadow: var(--site-shadow-2);
+  transform: translateY(-2px);
   text-decoration: none;
 }
 
@@ -901,7 +1028,11 @@
 
 .post-progress__bar {
   height: 100%;
-  background-color: var(--md-sys-color-primary);
+  background: linear-gradient(
+    90deg,
+    var(--md-sys-color-primary),
+    var(--md-sys-color-tertiary)
+  );
   transform-origin: 0 50%;
   transition: transform 80ms linear;
 }
@@ -912,12 +1043,17 @@
   }
 }
 
-/* ---------- 相关文章 ---------- */
+/* ---------- 相关文章：玻璃面板 ---------- */
 
 .post-related {
   margin-top: var(--md-sys-spacing-3xl);
-  padding-top: var(--md-sys-spacing-lg);
-  border-top: 1px solid var(--site-border);
+  padding: var(--md-sys-spacing-lg) var(--md-sys-spacing-xl) var(--md-sys-spacing-sm);
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-1);
 }
 
 .post-related__title {
@@ -935,7 +1071,7 @@
 }
 
 .post-related__list li {
-  border-bottom: 1px solid var(--site-border);
+  border-bottom: 1px solid var(--site-glass-border);
 }
 
 .post-related__list li:last-child {
@@ -944,14 +1080,17 @@
 
 .post-related__list a {
   display: block;
-  padding: 10px 0;
+  padding: 10px var(--md-sys-spacing-sm);
+  border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface);
   font-size: 15px;
   line-height: 1.6;
   text-decoration: none;
+  transition: background-color var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .post-related__list a:hover {
+  background-color: var(--site-surface-hover);
   color: var(--md-sys-color-primary);
 }
 
@@ -973,8 +1112,8 @@
   height: auto;
   max-width: min(92vw, 1200px);
   max-height: 88vh;
-  border-radius: var(--md-sys-shape-corner-medium);
-  box-shadow: var(--md-sys-elevation-level3);
+  border-radius: var(--site-radius-card);
+  box-shadow: var(--site-shadow-3);
 }
 
 .post-lightbox__close {
@@ -986,9 +1125,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--site-border-strong);
+  border: 1px solid var(--site-glass-border);
   border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--md-sys-color-surface-container-high);
+  background-color: var(--site-glass-bg-strong);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
   color: var(--md-sys-color-on-surface);
   font-size: 22px;
   line-height: 1;
@@ -997,4 +1138,19 @@
 
 .post-lightbox__close:hover {
   background-color: var(--md-sys-color-surface-container-highest);
+}
+
+/* 动效折叠：hover 位移在 reduced-motion 下直接取消（过渡由 vendor/base.css 全局折叠） */
+@media (prefers-reduced-motion: reduce) {
+  .blog-list__item:hover,
+  .blog-card:hover,
+  .post-nav__card:hover,
+  .blog-list__to-top:hover {
+    transform: none;
+  }
+
+  .blog-list__item:hover .blog-list__cover img,
+  .blog-card:hover .blog-card__cover img {
+    transform: none;
+  }
 }

@@ -1,6 +1,6 @@
 /* =====================================================================
-   个人主页（HomeLayout）：简约排版 —— 无卡片 Hero + 最新文章网格。
-   全部颜色/尺寸来自 --md-* 与站点派生 token。
+   个人主页（HomeLayout）：Material You × 毛玻璃 —— 大圆角玻璃 Hero + 最新文章网格。
+   全部颜色/尺寸来自 --md-* 与站点派生 token（styles/typography.css）。
    ===================================================================== */
 
 .home-page {
@@ -11,26 +11,61 @@
   max-width: var(--site-wide-width);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero：玻璃大卡片 ---------- */
 
 .home-hero {
-  padding-block: var(--md-sys-spacing-4xl) var(--md-sys-spacing-2xl);
-  border-bottom: 1px solid var(--site-border);
+  padding-block: var(--md-sys-spacing-3xl) var(--md-sys-spacing-2xl);
 }
 
 .home-hero__inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--md-sys-spacing-xl);
+  padding: var(--md-sys-spacing-3xl);
+  overflow: hidden;
+  background-color: var(--site-glass-bg);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-2);
+}
+
+/* Material You 氛围光：卡片内左上主色、右下第三色晕染（不参与布局） */
+.home-hero__inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      60% 90% at 0% 0%,
+      color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 80% at 100% 100%,
+      color-mix(in srgb, var(--md-sys-color-tertiary) 16%, transparent),
+      transparent 72%
+    );
+}
+
+.home-hero__avatar,
+.home-hero__text {
+  position: relative;
+  z-index: 1;
 }
 
 .home-hero__avatar {
   flex: 0 0 auto;
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   border-radius: var(--md-sys-shape-corner-full);
   object-fit: cover;
-  border: 1px solid var(--site-border);
+  border: 3px solid color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+  box-shadow: var(--md-sys-elevation-level1);
   user-select: none;
 }
 
@@ -43,9 +78,10 @@
 
 .home-hero__name {
   font-family: var(--md-ref-typeface-display);
-  font-size: clamp(26px, 3.4vw, 32px);
-  line-height: 1.2;
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.15;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--md-sys-color-on-surface);
   margin: 0;
 }
@@ -62,16 +98,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--md-sys-spacing-xs) var(--md-sys-spacing-sm);
-  margin-top: var(--md-sys-spacing-xs);
-  /* text 变体按钮自带内边距，负外边距让首个按钮文字与标题左对齐 */
-  margin-inline-start: calc(var(--md-sys-spacing-xl) * -1);
+  gap: var(--md-sys-spacing-sm);
+  margin-top: var(--md-sys-spacing-sm);
 }
 
 /* ---------- 最新文章 ---------- */
 
 .home-section {
-  padding-block: var(--md-sys-spacing-2xl);
+  padding-block: var(--md-sys-spacing-lg) var(--md-sys-spacing-2xl);
 }
 
 .home-latest__grid {
@@ -88,12 +122,18 @@
 
 @media (max-width: 600px) {
   .home-hero {
-    padding-block: var(--md-sys-spacing-3xl) var(--md-sys-spacing-xl);
+    padding-block: var(--md-sys-spacing-xl) var(--md-sys-spacing-lg);
   }
 
   .home-hero__inner {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--md-sys-spacing-md);
+    padding: var(--md-sys-spacing-xl);
+  }
+
+  .home-hero__avatar {
+    width: 64px;
+    height: 64px;
   }
 }

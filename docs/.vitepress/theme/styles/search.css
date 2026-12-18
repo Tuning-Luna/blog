@@ -1,6 +1,6 @@
 /* =====================================================================
    本地搜索（LocalSearch.vue）：appbar 按钮 + 模态框。
-   简约风格：面板用纯色表面 + 细描边（不再套玻璃），遮罩用半透明 scrim。
+   Material You × 毛玻璃：extra-large 圆角玻璃面板 + scrim 模糊背景。
    ===================================================================== */
 
 /* ---------- 模态框 ---------- */
@@ -13,9 +13,8 @@
   align-items: flex-start;
   justify-content: center;
   padding: var(--md-sys-spacing-4xl) var(--md-sys-spacing-lg);
+  /* 遮罩只负责压暗；模糊交给面板的 backdrop-filter（避免玻璃嵌套玻璃） */
   background-color: color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
 }
 
 .local-search__panel {
@@ -24,10 +23,12 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - var(--md-sys-spacing-5xl));
-  background-color: var(--md-sys-color-surface-container-lowest);
-  border: 1px solid var(--site-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  box-shadow: var(--md-sys-elevation-level2);
+  background-color: var(--site-glass-bg-strong);
+  -webkit-backdrop-filter: var(--site-glass-filter);
+  backdrop-filter: var(--site-glass-filter);
+  border: 1px solid var(--site-glass-border);
+  border-radius: var(--site-radius-panel);
+  box-shadow: var(--site-shadow-3);
   overflow: hidden;
 }
 
@@ -38,7 +39,7 @@
   align-items: center;
   gap: var(--md-sys-spacing-md);
   padding: var(--md-sys-spacing-md) var(--md-sys-spacing-lg);
-  border-bottom: 1px solid var(--md-glass-border);
+  border-bottom: 1px solid var(--site-glass-border);
 }
 
 .local-search__icon {
@@ -82,7 +83,7 @@
 }
 
 .local-search__close:hover {
-  background-color: var(--md-sys-color-surface-container-high);
+  background-color: var(--site-surface-hover);
 }
 
 /* ---------- 状态与结果 ---------- */
@@ -109,7 +110,7 @@
   flex-direction: column;
   gap: var(--md-sys-spacing-xs);
   padding: var(--md-sys-spacing-md) var(--md-sys-spacing-lg);
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: var(--md-sys-shape-corner-large);
   text-decoration: none;
   transition: background-color var(--md-sys-motion-duration-short2)
     var(--md-sys-motion-easing-standard);
@@ -117,11 +118,21 @@
 
 .local-search__result:hover {
   text-decoration: none;
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--site-surface-hover);
 }
 
+/* M3 当前项药丸指示器 */
 .local-search__result--active {
-  background-color: var(--md-sys-color-surface-container-high);
+  background-color: var(--md-sys-color-secondary-container);
+}
+
+.local-search__result--active .local-search__title {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.local-search__result--active .local-search__snippet,
+.local-search__result--active .local-search__titles {
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 .local-search__title {
@@ -144,10 +155,10 @@
   overflow-wrap: break-word;
 }
 
-/* 命中词高亮：主色浅底，明暗主题都成立 */
+/* 命中词高亮：M3 primary-container 药丸浅底，明暗主题都成立 */
 .local-search__mark {
-  padding: 0 2px;
-  border-radius: 3px;
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
-  color: inherit;
+  padding: 0 3px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }

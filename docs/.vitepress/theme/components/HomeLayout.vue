@@ -31,8 +31,8 @@ const latest = computed<Post[]>(() => frontmatter.value.latestPosts ?? [])
           <p class="home-hero__tagline">{{ site.description }}</p>
           <div class="home-hero__actions">
             <M3Button :href="withBase('/posts/')">查看博客</M3Button>
-            <M3Button :href="profile.siteUrl" variant="text">个人主页</M3Button>
-            <M3Button :href="profile.githubUrl" variant="text">GitHub</M3Button>
+            <M3Button :href="profile.siteUrl" variant="tonal">个人主页</M3Button>
+            <M3Button :href="profile.githubUrl" variant="tonal">GitHub</M3Button>
           </div>
         </div>
       </div>
