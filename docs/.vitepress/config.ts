@@ -231,6 +231,37 @@ export default defineConfigWithTheme<BlogThemeConfig>({
       // Post.url 形如 /posts/tools/git-rebase（已去掉 .html）
       const nav = navFor(posts, `/${relative.replace(/\.md$/, '')}`)
       if (nav) pageData.frontmatter.blogNav = nav
+
+      // 文章页结构化数据（schema.org BlogPosting），供搜索引擎生成富结果
+      const rawDate = pageData.frontmatter.date
+      const published = rawDate ? new Date(String(rawDate)) : null
+      const modified = pageData.lastUpdated
+        ? new Date(pageData.lastUpdated)
+        : null
+      const ld: Record<string, unknown> = {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: pageData.title ?? '',
+        description: pageData.description ?? '',
+        url,
+        mainEntityOfPage: url,
+        image: OG_IMAGE,
+        inLanguage: 'zh-CN',
+        author: { '@type': 'Person', name: SITE.author, url: SITE.github },
+        publisher: { '@type': 'Person', name: SITE.author },
+      }
+      if (published && !Number.isNaN(published.getTime())) {
+        ld.datePublished = published.toISOString()
+      }
+      if (modified && !Number.isNaN(modified.getTime())) {
+        ld.dateModified = modified.toISOString()
+      }
+      pageData.frontmatter.head.push([
+        'script',
+        { type: 'application/ld+json' },
+        // 转义 < 防止标题里的 </script> 提前闭合脚本标签
+        JSON.stringify(ld).replace(/</g, '\\u003c'),
+      ])
     }
   },
 
@@ -337,8 +368,11 @@ export default defineConfigWithTheme<BlogThemeConfig>({
       github: SITE.github,
     },
     nav: [
-      { text: 'Home', link: '/' },
-      { text: 'Blog', link: '/posts/' },
+      { text: '首页', link: '/' },
+      { text: '博客', link: '/posts/' },
+      { text: '归档', link: '/archive' },
+      { text: '标签', link: '/tags' },
+      { text: '关于', link: '/about' },
     ],
     lastUpdated: { text: '最后更新' },
     // VitePress 官方本地搜索（https://vitepress.dev/reference/default-theme-search）

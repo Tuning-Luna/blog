@@ -2,11 +2,14 @@
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import type { Post } from '../../data/posts-core'
+import { CATEGORIES } from '../../data/categories'
 import { profile } from '../../data/profile'
 import BlogCard from './BlogCard.vue'
 import M3Button from './M3Button.vue'
 
 const { frontmatter, site } = useData()
+
+const categories = CATEGORIES
 
 /* 「精选 / 最新」由 config.ts 的 transformPageData 按页注入（FEATURED / HOME_LATEST_COUNT），
    这里只负责渲染 —— 于是首页也不必 import 整份文章索引。 */
@@ -35,6 +38,16 @@ const latest = computed<Post[]>(() => frontmatter.value.latestPosts ?? [])
             <M3Button :href="profile.siteUrl" variant="text">个人主页</M3Button>
             <M3Button :href="profile.githubUrl" variant="text">GitHub</M3Button>
           </div>
+          <nav class="home-hero__cats" aria-label="分类入口">
+            <a
+              v-for="c in categories"
+              :key="c.slug"
+              class="home-hero__cat"
+              :href="withBase(`/posts/${c.slug}/`)"
+            >
+              {{ c.label }}
+            </a>
+          </nav>
         </div>
       </div>
     </section>
