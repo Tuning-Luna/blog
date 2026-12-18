@@ -7,7 +7,7 @@ description: 关于 TuningLuna 与这个博客。
 
 ## 关于本站
 
-这里是 TuningLuna 的个人博客，记录前端、后端、工具与软件体验，偶尔写点笔试面试和杂谈。
+这里是 TuningLuna 的个人博客，记录点自己想记录的内容。
 
 ## 关于我
 
