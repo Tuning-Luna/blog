@@ -28,7 +28,6 @@ export const CATEGORIES: Category[] = [
   { slug: 'frontend', label: '前端' },
   { slug: 'backend', label: '后端' },
   { slug: 'tools', label: '工具' },
-  { slug: 'interview', label: '笔试面试' },
   { slug: 'essay', label: '杂谈' },
   {
     slug: 'software',
