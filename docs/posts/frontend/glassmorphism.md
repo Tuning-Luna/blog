@@ -4,7 +4,7 @@ date: 2026-04-02
 description: 毛玻璃效果的核心不是 backdrop-filter 本身，而是背后「有东西可模糊」。附一份可复用配方。
 tags:
   - CSS
-  - 设计
+  - 设计系统
 ---
 
 毛玻璃（Glassmorphism）这几年很流行，但大量实现犯了同一个错误：把 `backdrop-filter` 加在一个纯色背景上——结果玻璃什么都模糊不到，只是个半透明灰块。

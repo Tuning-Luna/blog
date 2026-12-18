@@ -5,7 +5,6 @@ description: 从工程视角总结让 AI Agent 行为可预测、可审计、可
 featured: true
 tags:
   - AI
-  - Agent
   - 工程实践
 ---
 
