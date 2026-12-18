@@ -7,7 +7,8 @@
  *   2. 正文里手写 `# 标题`（会与 PostLayout 的 h1 重复）
  *   3. Markdown 图片引用了 docs/public 下不存在的文件（线上 404）
  *   4. 同一篇内重复标签；全站标签仅大小写不同（筛选区分大小写，等于两个标签）
- *   5. 警告：未被任何文章引用的孤儿图片、未在 categories.ts 登记的文件夹、一次性标签
+ *   5. cover 必须是 docs/public 下存在的绝对路径；featured 必须是布尔值
+ *   6. 警告：未被任何文章引用的孤儿图片、未在 categories.ts 登记的文件夹、一次性标签
  *
  * 不依赖任何第三方库，直接 `node scripts/check-content.mjs` 即可。
  * 标签仍是自由文本（见 WRITING.md），这里只查大小写冲突，不强制白名单。
@@ -138,6 +139,19 @@ for (const file of postFiles) {
       tagVariants.get(key).add(t)
       tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)
     }
+  }
+
+  // cover / featured（均为可选字段，写错会静默失效）
+  if (data.cover !== undefined) {
+    const cover = String(data.cover)
+    if (!cover.startsWith('/')) {
+      err(shown, `cover 应以 / 开头（docs/public 下的绝对路径）：${cover}`)
+    } else if (!fs.existsSync(path.join(PUBLIC_DIR, decodeURIComponent(cover.slice(1))))) {
+      err(shown, `cover 图片不存在：${cover}`)
+    }
+  }
+  if (data.featured !== undefined && !/^(true|false)$/.test(String(data.featured))) {
+    err(shown, `featured 只能是 true 或 false：${JSON.stringify(data.featured)}`)
   }
 
   // 分类文件夹是否登记

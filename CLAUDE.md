@@ -6,7 +6,7 @@
 
 TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写 Markdown 文章 → `git push` → GitHub Actions 自动构建并部署到 GitHub Pages。无后端、无数据库、无 CMS。
 
-视觉体系：**Material Design 3 × Glassmorphism**，全部复用根目录 `design-system/` 设计系统资源包。
+视觉体系：以 **Material Design 3** 的 token 与组件为底（复用根目录 `design-system/` 资源包），站点层采用**简约平面风格**——去掉背景照片与玻璃模糊，用平面表面、细边框和统一版心突出内容（站点派生 token 在 `styles/typography.css` 的 `--site-*`）。
 
 ## 技术栈
 
@@ -22,6 +22,9 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 .
 ├── docs/                      # 站点内容与配置
 │   ├── index.md               # 首页（layout: home，正文由 HomeLayout.vue 渲染）
+│   ├── archive.md             # 归档页（layout: archive，按年份分组，ArchiveList.vue）
+│   ├── tags.md                # 标签页（layout: tags，按热度排序，TagList.vue）
+│   ├── about.md               # 关于页（doc 布局，Markdown 正文）
 │   ├── posts/
 │   │   ├── index.md           # 博客列表（layout: blog，正文由 BlogList.vue 渲染）
 │   │   ├── <分类>/index.md    # ★ 分类落地页（8 个：5 个一级 + software + windows/android）
@@ -36,7 +39,7 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 │   │       └── android/
 │   ├── public/favicon.svg
 │   ├── public/software/       # 软件推荐文章的截图（WebP，按 windows/ android/ 分）
-│   ├── public/JSA-279k.webp   # 站点背景图（全屏纹理，也作社交分享默认封面）
+│   ├── public/JSA-279k.webp   # 默认社交分享封面（og:image / JSON-LD image；站点背景已不用图片）
 │   └── .vitepress/
 │       ├── config.ts          # 站点配置（SEO / RSS / 字体 / markdown / themeConfig）
 │       ├── data/posts-core.ts # ★ 文章解析核心：类型 + 过滤 + 分类推导 + 排序（三处共用）
@@ -48,12 +51,12 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 │       ├── data/__tests__/    # ★ 数据层纯函数单测（vitest）
 │       └── theme/             # ★ 自定义主题
 │           ├── index.ts       # 导出 Layout + 导入样式（不做全局组件注册）
-│           ├── Layout.vue     # 按 frontmatter.layout 分发 home/blog/post/doc
+│           ├── Layout.vue     # 按 frontmatter.layout 分发 home/blog/archive/tags/post/doc
 │           ├── env.d.ts       # @localSearchIndex 虚拟模块类型声明
-│           ├── components/    # M3Button/M3IconButton/M3Icon + BlogList/BlogCard/PostLayout/LocalSearch 等
-│           ├── composables/   # useTheme（三态主题）/ useScrollReveal
+│           ├── components/    # M3Button/M3IconButton/M3Icon + HomeLayout/BlogList/BlogCard/PostLayout/LocalSearch/ArchiveList/TagList/SiteHeader/SiteFooter 等
+│           ├── composables/   # useTheme（三态主题）
 │           ├── vendor/        # ★ 从 design-system 复制的 CSS（自包含，见 vendor/README.md）
-│           ├── styles/        # index.css 按顺序导入 vendor CSS + 站点层叠样式
+│           ├── styles/        # index.css 按顺序导入 vendor CSS + 站点层叠样式（typography 的 --site-* 派生 token、layout/home/blog/pages/search/code）
 │           ├── utils/format.ts
 │           └── utils/__tests__/ # 格式化函数单测
 ├── scripts/check-content.mjs  # ★ 内容检查（frontmatter / 日期 / h1 / 图片 404 / 标签冲突）
@@ -71,7 +74,7 @@ npm run dev            # 启动开发服务器
 npm run build          # 生产构建 → docs/.vitepress/dist
 npm run preview        # 预览生产构建
 npm run typecheck      # vue-tsc 类型检查
-npm test               # vitest 纯函数单测（搜索分词 / 分类推导 / 日期 / RSS）
+npm test               # vitest 纯函数单测（搜索分词 / 分类推导 / 日期 / RSS / 封面与相关文章）
 npm run check:content  # 内容检查（frontmatter / 日期 / 正文 h1 / 图片 404 / 标签冲突）
 npm run check          # typecheck + test + check:content（提交前 / CI 门禁）
 ```
@@ -87,14 +90,14 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 1. **一切皆 token。** 颜色/字号/圆角/间距/阴影/时长全部写 `var(--md-*)`，NEVER 硬编码 hex/rgba 字面量（唯一例外：`design-system/theme/tokens.css` 内的高光与滚动条 token 定义处）。
 2. **颜色是角色不是值。** 用 `--md-sys-color-primary` 表达语义，不关心具体 hex。换种子色后全站自动换肤。
 3. **禁手改 `design-system/theme/colors.css`**（生成物）。改品牌色走 `SEED_COLOR=#hex npx tsx design-system/scripts/gen-theme.mjs`。
-4. **玻璃标准配方**（四行齐全，`-webkit-` 前缀必须有）：
+4. **玻璃标准配方**（仅 vendor 组件保留；**站点层已改为简约平面风格，新样式不要再套玻璃**，改用 `--site-surface` / `--site-border`）：
    ```css
    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-low) calc(var(--md-glass-opacity) * 100%), transparent);
    -webkit-backdrop-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
    backdrop-filter: blur(var(--md-glass-blur)) saturate(var(--md-glass-saturate));
    border: 1px solid var(--md-glass-border);
    ```
-   阴影固定追加 `var(--md-glass-highlight)`。NEVER 用 `opacity:`/rgba 做玻璃底；NEVER 玻璃嵌套玻璃；长文阅读容器（正文、代码块）不套玻璃。
+   阴影固定追加 `var(--md-glass-highlight)`。NEVER 用 `opacity:`/rgba 做玻璃底；NEVER 玻璃嵌套玻璃；长文阅读容器（正文、代码块）不套玻璃。站点层的 `.post-nav__card` 等已显式覆盖掉 vendor 的玻璃与 hover 抬升。
 5. **主题双通道。** 任何主题感知的新 token/规则都要成对写：
    ```css
    @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { … } }
@@ -106,24 +109,25 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 8. **动效。** 只消费 MD3 motion token；所有动画必须有 `prefers-reduced-motion` 分支（base.css 有全局折叠，新增动画仍应自补）。
 9. **M3 组件**是 Vue 重写的（`theme/vendor/components/*.css` 复用，DOM 结构按设计系统契约）。改组件样式改 CSS；新增组件 `m3-` 前缀 + BEM + 只消费 token。
 10. **适配优先。** 需要新样式时先看 design-system / vendor 是否已有；改动前必须说明原因、最小改动、验证不破坏其他页面。
+11. **站点派生 token（`--site-*`）**：版心 `--site-content-width: 700px` / `--site-wide-width: 1200px` / `--site-header-height: 60px`、表面 `--site-surface` / `--site-surface-hover` / `--site-surface-raised`、边框 `--site-border` / `--site-border-strong`、字号层级 `--site-h1..h4-size/line-height` / `--site-card-title-size` / `--site-featured-title-size` / `--site-meta-size`。这些在 `styles/typography.css` 里由 `--md-sys-color-*` 角色派生，浅/深色自动跟随；**改版式只调这些 token，不要再引入新的硬编码尺寸**。
 
 ## 主题架构要点
 
 - **完全自定义主题**（`theme/index.ts` 只导出 `{ Layout }`），不 `extends` DefaultTheme，**不做全局组件注册** ——
   所有组件在各文件显式 import（依赖可见，也不会把组件拖进「每页都加载」的主题 chunk）。`<Content />` 渲染 Markdown。
-- **站点背景**：`docs/public/JSA-279k.webp`（暗色照片，玻璃模糊层）。`Layout.vue` 用 `useData().site.base`
-  运行时注入 `--site-bg-image`（GitHub Pages 下 base 正确）；模糊/蒙层由 design-system `.site-bg` 处理。
-- **布局分发**（`Layout.vue`）：`frontmatter.layout` 显式指定，或 `posts/*` 自动识别为 `post`，其余为 `doc`。
+- **站点背景**：简约风格已移除照片背景，`Layout.vue` 只渲染一个空的 `.site-bg` 纯 token 层（近纯色 + 极轻的主色径向渐变，见 `styles/layout.css`）；`JSA-279k.webp` 仅作 `og:image` 与 JSON-LD 的默认分享图。
+- **布局分发**（`Layout.vue`）：`frontmatter.layout` 显式指定（`home` / `blog` / `archive` / `tags` / `post`），或 `posts/*` 自动识别为 `post`，其余为 `doc`。`BlogList` / `ArchiveList` / `TagList` 是仅有的三个需要整份文章索引的组件，全部 `defineAsyncComponent` 懒加载。
 - **三态主题**：`theme/composables/useTheme.ts` + config head 内联脚本，localStorage 键 `tuningluna-blog-theme`（两处必须一致）。`appearance: false` 已关闭 VitePress 内置切换。
 - **TOC 依赖 `markdown.headers: true`**（config 已开，别删）。
 - **代码块**：VitePress 构建期输出 `div.language-x > pre.shiki.vp-code`，span 携带 `--shiki-light/--shiki-dark`；明暗切换规则在 `styles/code.css`（双通道）。复制按钮由 VitePress 内核自动接线，无需自己实现。
 - **博客数据**：解析规则集中在 `data/posts-core.ts`（`transformPosts`：过滤 `draft` 与所有 `index.md`，
   推导一级/二级分类，按 date 倒序，估算阅读时间），**三个消费方共用一份**，不要另写：
-  1. `data/posts.data.ts` —— 列表页/首页的客户端数据源（`createContentLoader` 薄壳）；
-  2. `config.ts` 的 `transformPageData` —— 把阅读时长/分类/前后篇注入文章页、最新 N 篇注入首页；
+  1. `data/posts.data.ts` —— 列表页的客户端数据源（`createContentLoader` 薄壳）；
+  2. `config.ts` 的 `transformPageData` —— 把阅读时长/分类/上下篇/相关文章（`blogNav`）注入文章页，
+     把 `featuredPosts`（`featured: true` 按日期取前 3）与 `latestPosts`（`pickDiverse` 按分类多样性取 6）注入首页；
   3. `config.ts` 的 `buildEnd` —— 生成 RSS。
-- **数据分包**：`BlogList` 在 `Layout.vue` 里是 `defineAsyncComponent` 懒加载的，且 `PostLayout`/`HomeLayout`
-  **不再 import 整份文章索引**（改读注入的 `frontmatter.blogNav` / `frontmatter.latestPosts`）——
+- **数据分包**：`BlogList` / `ArchiveList` / `TagList` 在 `Layout.vue` 里是 `defineAsyncComponent` 懒加载的，且 `PostLayout` / `HomeLayout`
+  **不再 import 整份文章索引**（改读注入的 `frontmatter.blogNav` / `featuredPosts` / `latestPosts`）——
   否则那份数据会回到「每页都加载」的主题 chunk 里。当前 `theme.*.js` 约 24 KB 且不含文章数据，
   数据在单独的 `BlogList.*.js`（仅列表页加载）。**加新功能时别把 `posts.data` 再 import 回这两个组件。**
   > `defineAsyncComponent` 在 SSG 下会被等待（已实测产物有完整列表）—— 官方文档没写这一点，改动后请重新验证。
@@ -147,7 +151,9 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
   上面三类问题一个都不会报错。`npm run preview` 的静态服务在启动时缓存文件列表，
   **重新构建后要重启 preview**，否则浏览器拿到的是 404/旧 chunk。
 - **sitemap**：`sitemap: { hostname: SITE.url }`，构建生成 `sitemap.xml`（官方能力）。
-- **canonical / Open Graph**：**按页**生成，在 `config.ts` 的 `transformPageData` 里写进 `frontmatter.head`。
+- **canonical / Open Graph / JSON-LD**：**按页**生成，在 `config.ts` 的 `transformPageData` 里写进 `frontmatter.head`。
+  文章页额外输出 `og:type=article`、`og:image`（`OG_IMAGE = ${SITE.url}/JSA-279k.webp`）、`twitter:card=summary_large_image`，
+  以及 `application/ld+json` 的 `BlogPosting`（序列化后把 `<` 转义成 `\u003c`，防止标题里出现 `</script>` 提前闭合）。
   ⚠️ 绝不能把 canonical 放进全局 `head`：VitePress 的 head 合并规则只给 `meta`（按第一个非 `content` 属性）
   和带 `id` 的元素去重，**`link` 不去重** —— 全局加一条就会变成每页两条 canonical。
 - **RSS**：`config.ts` 的 `buildEnd` 用 `createContentLoader(...).load()` 生成 `dist/feed.xml`（官方给的用法），
@@ -156,7 +162,7 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 - **代码行号**：`markdown.lineNumbers: true`（样式在 `styles/code.css`）。
 - **图片懒加载**：`markdown.image.lazyLoading: true`。
 - **标题去重**：`titleTemplate: true`（首页标题与站名相同自动去重）。
-- **导航**：Home / Blog（About 已删除，首页只保留个人卡片 Hero 与最新文章）。
+- **导航**：`首页 / 博客 / 归档 / 标签 / 关于`（`themeConfig.nav`）；归档、标签、关于是独立静态页（`docs/archive.md`、`docs/tags.md`、`docs/about.md`），页脚 `SiteFooter.vue` 也提供归档、标签、关于、RSS、GitHub 入口。窄屏顶栏收成单行（菜单按钮展开下拉链接），下滚时隐藏、上滚时出现。
 
 ## 文章分类
 
@@ -186,10 +192,12 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 ### 列表页的查询参数
 
-`/posts/?cat=<一级>&sub=<二级>&tag=<标签>&page=<页码>` —— 可分享，刷新后能恢复：
+`/posts/?cat=<一级>&sub=<二级>&tag=<标签>&sort=old&page=<页码>` —— 可分享，刷新后能恢复：
 
 - `cat` 一级分类；**单独出现时表示「该一级下的全部」**（含其所有二级）。
 - `sub` 二级分类，必须与 `cat` 搭配。
+- `sort=old` 按日期升序（默认按日期倒序，不写该参数）。
+- `page` 页码；每页桌面端 8 篇、窄屏（≤719px）6 篇，由 `matchMedia` 动态切换。
 - 查询参数是**列表页内的就地筛选**；右侧筛选面板用它。筛选时写的是**当前 pathname**，
   所以在落地页上筛选不会跳回 `/posts/`。
 
@@ -211,14 +219,28 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 `posts/index.md` 用 `layout: blog`，由 `Layout.vue` 直接渲染 `<BlogList />`，
 **不经过 `.doc-layout > .container > .vp-doc`**（那条分支会把整页锁死在 760px 并让 Markdown 排版渗进组件）。
-页面本体是「内容列 + ≥1200px 才出现的右侧粘性分类栏」，窄屏退回内容列顶部的折叠面板
-（与文章页 `.post-toc` / `.post-toc-mobile` 同一套做法）；文章卡片用
-`grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr))` 自适应列数。
+页面本体是「内容列 + ≥1200px 才出现的右侧粘性分类栏」，窄屏退回内容列顶部的吸顶折叠面板
+（`sticky` 在顶栏下方，与文章页 `.post-toc` / `.post-toc-mobile` 同一套做法）；文章卡片用
+`grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr))` 自适应列数，
+卡片可带 16:9 封面（`post.cover`，取 `frontmatter.cover` 或正文第一张图），工具栏常驻筛选状态、清除筛选、排序切换，
+右下角有「回到顶部」按钮。封面/标题等样式细节统一走 `--site-*` token（见 `styles/blog.css`）。
 
 > ⚠️ 分类是从文章 `url` 的路径段推导的（`posts.data.ts` 的 `pathOf`）——
 > 因为 `createContentLoader` 只给 `url`，页面数据里没有文件路径（`src` 是 Markdown 原文，不是路径）。
 > 这在**没有 `rewrites`** 时等价于文件夹名。**一旦 config.ts 引入 `rewrites`，url 会与文件路径脱钩，
 > 一级与二级分类都会静默失效（全部文章变成未分类）**，届时要改成从别处取路径。
+
+### 文章页与交互要点
+
+- **PostLayout**：顶部 2px 阅读进度条（rAF 更新 `scaleX`，reduced-motion 下取消过渡）、右侧粘性目录（≥1200px）、
+  正文图片自动包 `<figure>` + `<figcaption>`（有 alt 时）并支持点击/Enter 打开 lightbox（Esc 或点遮罩关闭，关闭后归还焦点）、
+  代码块横向溢出时加 `.is-scrollable`（右侧渐隐提示，见 `styles/code.css`）、相关文章（`blogNav.related`，最多 3 篇）、
+  上下篇导航（`.post-nav__card` 覆盖了 vendor 的玻璃样式）。
+- **HomeLayout**：无卡片 Hero（头像 / 名称 / `site.description` / 操作按钮 / 分类入口）+ 「精选」（`featuredPosts`，最多 3 篇，`BlogCard featured`）+「最新文章」（`latestPosts`，6 篇，`pickDiverse` 保证同分类不连续超过 2 篇）。已移除旧的滚动 reveal / spotlight。
+- **BlogCard**：可选封面（`withBase(post.cover)`，16:9，`loading="lazy"`，`object-position: top center`）、标题、描述、`日期 · N 分钟`、分类胶囊、标签链接。
+- **LocalSearch**：标题/摘要按查询词切分并高亮（`.local-search__mark`），摘要围绕首个命中截取约 120 字。
+- **ArchiveList / TagList**：直接消费 `posts.data`（因此异步加载），归档按年份分组，标签按使用次数降序、次数相同按字母序；标签项链接到 `/posts/?tag=…`。
+- **SiteHeader / SiteFooter**：顶栏在 `scrollY > 120` 且继续下滚时隐藏、上滚出现（菜单打开时保持可见），窄屏单行 + 下拉菜单；页脚是简洁的版权 + 链接行，不再用玻璃卡片。
 
 ## 如何创建新文章
 
@@ -227,9 +249,9 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 1. 文章放 `docs/posts/<一级>/[<二级>/]<文件名>.md`，文件名即 URL slug（ASCII、kebab-case）。
    线上完整 URL 为 `/blog/posts/<路径>/<文件名>`（`/blog` 是部署 base 前缀）。
-2. frontmatter 只写 `title` / `date` / `description` / `tags` / `draft`。
+2. frontmatter 只写 `title` / `date` / `description` / `tags` / `draft`，可选 `featured`（布尔，首页精选取日期最新 3 篇）与 `cover`（`/` 开头的 `docs/public/` 路径，不写时自动取正文第一张图）。
    **不要再加 `categories`** —— 分类已改由文件夹决定，该字段从全仓移除，写了也无效。
-   首页「最新」是按日期取 6 篇，没有 `featured` 字段（写了也无效）。
+   这些字段的写作说明见 `WRITING.md`；`scripts/check-content.mjs` 会校验 `cover` 存在与 `featured` 为布尔值。
 3. **正文不要写顶部的 `# 标题`**（文章页 h1 由 `PostLayout` 从 frontmatter.title 渲染，写了会重复）。
 4. 图片放 `docs/public/<与文章相同的路径>/`，正文用 **Markdown 图片语法**
    （`![alt](/路径/文件名-1.webp)`）引用 —— 只有 Markdown 语法会被自动加上部署 base；
@@ -252,9 +274,9 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 - 主页展示的姓名、头像、简介与链接来自**真实来源**（个人主页仓库
   `Tuning-Luna.github.io` 的 `profile.ts` / `i18n/zh.ts` / `tech.ts`）。
 - 修改资料改 `docs/.vitepress/data/profile.ts`（人工维护）。
-- 首页目前只有个人卡片 Hero + 最新文章；原来的 `ContactSection.vue`（联系方式卡片）
-  已移除，`profile.ts` 里的 gmail/discord/telegram/spotify/bilibili 字段暂未被消费，
-  需要联系区时再按 `DESIGN.md` 重建即可。
+- 首页现在是 Hero + 精选 + 最新文章；关于页 `docs/about.md` 里放个人主页、GitHub、邮箱等联系方式（Markdown 正文，改了直接改它）。
+  原来的 `ContactSection.vue` 已移除，`profile.ts` 里的 discord/telegram/spotify/bilibili 字段暂未被消费，
+  需要时再按 `DESIGN.md` 重建即可。
 
 ## 提交规范
 
