@@ -18,7 +18,6 @@ const posts: Post[] = [
     category: { slug: 'frontend', label: '前端' },
     subcategory: null,
     readingTime: 3,
-    featured: true,
     cover: null,
   },
   {
@@ -30,7 +29,6 @@ const posts: Post[] = [
     category: null,
     subcategory: null,
     readingTime: 1,
-    featured: false,
     cover: null,
   },
 ]

@@ -63,9 +63,6 @@ const SITE = {
 /** 首页「最新文章」展示几篇（由 transformPageData 注入，HomeLayout 只管渲染）。 */
 const HOME_LATEST_COUNT = 6
 
-/** 首页「精选」最多展示几篇（frontmatter.featured: true 的文章）。 */
-const HOME_FEATURED_COUNT = 3
-
 /** 从环境变量解析 base：本地为 /，CI 注入 /<repo>/；用户页（<user>.github.io）回退 /。 */
 function resolveBase(): string {
   const b = process.env.BASE_URL
@@ -216,13 +213,8 @@ export default defineConfigWithTheme<BlogThemeConfig>({
 
     if (relative === 'index.md') {
       const posts = await loadPosts()
-      const featured = posts.filter((p) => p.featured).slice(0, HOME_FEATURED_COUNT)
-      pageData.frontmatter.featuredPosts = featured
-      // 最新列表排除已上精选的文章，并按分类多样性补位（同类最多连续 2 篇）
-      pageData.frontmatter.latestPosts = pickDiverse(
-        posts.filter((p) => !p.featured),
-        HOME_LATEST_COUNT,
-      )
+      // 首页只展示最新 N 篇，按分类多样性补位（同类最多连续 2 篇）
+      pageData.frontmatter.latestPosts = pickDiverse(posts, HOME_LATEST_COUNT)
       return
     }
 

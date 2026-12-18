@@ -225,23 +225,6 @@
   overflow-wrap: break-word;
 }
 
-.blog-list__clear {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  border: none;
-  border-radius: 6px;
-  background-color: transparent;
-  color: var(--md-sys-color-primary);
-  font-family: var(--md-ref-typeface);
-  font-size: var(--site-meta-size);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.blog-list__clear:hover {
-  background-color: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
-}
-
 .blog-list__tools {
   display: flex;
   align-items: center;
@@ -512,32 +495,6 @@
   gap: var(--md-sys-spacing-sm);
   flex: 1;
   padding: var(--md-sys-spacing-lg) var(--md-sys-spacing-xl);
-}
-
-/* 精选卡：标题更大一档，作为首页的视觉落点 */
-.blog-card--featured .blog-card__body {
-  padding: var(--md-sys-spacing-xl);
-}
-
-.blog-card--featured .blog-card__title {
-  font-size: var(--site-featured-title-size);
-  line-height: var(--site-featured-title-line-height);
-}
-
-.blog-card--featured .blog-card__desc {
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: 1.65;
-}
-
-.blog-card--featured .blog-card__meta {
-  order: 3;
-  margin-top: auto;
-  padding-top: var(--md-sys-spacing-xs);
-}
-
-.blog-card--featured .blog-card__chips {
-  margin-top: 0;
-  padding-top: 0;
 }
 
 .blog-card__meta {

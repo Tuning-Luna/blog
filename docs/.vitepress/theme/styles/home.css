@@ -1,5 +1,5 @@
 /* =====================================================================
-   个人主页（HomeLayout）：简约排版 —— 无卡片 Hero + 精选 / 最新文章网格。
+   个人主页（HomeLayout）：简约排版 —— 无卡片 Hero + 最新文章网格。
    全部颜色/尺寸来自 --md-* 与站点派生 token。
    ===================================================================== */
 
@@ -68,73 +68,10 @@
   margin-inline-start: calc(var(--md-sys-spacing-xl) * -1);
 }
 
-.home-hero__cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-sys-spacing-xs) var(--md-sys-spacing-md);
-  margin-top: var(--md-sys-spacing-xs);
-}
-
-.home-hero__cat {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  text-decoration: none;
-}
-
-.home-hero__cat:hover {
-  color: var(--md-sys-color-primary);
-  text-decoration: none;
-}
-
-/* ---------- 区块通用 ---------- */
+/* ---------- 最新文章 ---------- */
 
 .home-section {
   padding-block: var(--md-sys-spacing-2xl);
-}
-
-.home-section__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--md-sys-spacing-md);
-  margin-bottom: var(--md-sys-spacing-lg);
-}
-
-.home-section__title {
-  margin: 0;
-  font-family: var(--md-ref-typeface-display);
-  font-size: 22px;
-  line-height: 1.4;
-  font-weight: 600;
-  color: var(--md-sys-color-on-surface);
-}
-
-.home-section__more {
-  font-size: 14px;
-  color: var(--md-sys-color-on-surface-variant);
-  text-decoration: none;
-}
-
-.home-section__more:hover {
-  color: var(--md-sys-color-primary);
-}
-
-.home-featured__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--md-sys-spacing-lg);
-}
-
-@media (min-width: 720px) {
-  .home-featured__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-featured__grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 .home-latest__grid {

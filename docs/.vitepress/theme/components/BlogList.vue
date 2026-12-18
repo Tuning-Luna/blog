@@ -278,14 +278,6 @@ function filterTag(name: string) {
   scrollToTop()
 }
 
-function clearFilters() {
-  activeCategory.value = null
-  activeSubcategory.value = null
-  activeTag.value = null
-  page.value = 1
-  scrollToTop()
-}
-
 function setSort(next: SortOrder) {
   if (sort.value === next) return
   sort.value = next
@@ -334,9 +326,6 @@ function setPage(n: number) {
               共 {{ filtered.length }} 篇
             </span>
             <div class="blog-list__tools">
-              <button v-if="isFiltered" type="button" class="blog-list__clear" @click="clearFilters">
-                清除筛选
-              </button>
               <div class="blog-list__sort" role="group" aria-label="排序方式">
                 <button
                   type="button"

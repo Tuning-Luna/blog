@@ -141,8 +141,6 @@
   /* 列表/卡片字号 */
   --site-card-title-size: 20px;
   --site-card-title-line-height: 1.45;
-  --site-featured-title-size: 26px;
-  --site-featured-title-line-height: 1.35;
   --site-meta-size: 13px;
   --site-meta-line-height: 1.5;
 }

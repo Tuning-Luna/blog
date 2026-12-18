@@ -25,8 +25,6 @@ export interface Post {
   subcategory: Category | null
   /** 估算阅读分钟数（中文 ~400 字/分，英文 ~200 词/分） */
   readingTime: number
-  /** 是否首页精选（frontmatter.featured: true） */
-  featured: boolean
   /**
    * 卡片封面图（以 / 开头的 public 路径，渲染时再拼 base）：
    * 优先取 frontmatter.cover，缺省自动取正文第一张本地图片；都没有则为 null。
@@ -173,7 +171,6 @@ export function transformPosts(raw: ContentData[]): Post[] {
         category: categoryOf(parent),
         subcategory: subcategoryOf(parent, child),
         readingTime: estimateReadingTime(page.src ?? ''),
-        featured: page.frontmatter.featured === true,
         cover: coverOf(page.frontmatter.cover, page.src ?? ''),
       }
     })

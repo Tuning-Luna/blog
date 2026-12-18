@@ -114,19 +114,17 @@ describe('transformPosts', () => {
     expect(byUrl.get('/posts/frontend/d')?.cover).toBeNull()
   })
 
-  it('featured 只认显式 true；同日期按 url 升序兜底', () => {
+  it('同日期按 url 升序兜底，不受输入顺序影响', () => {
     const posts = transformPosts([
-      page('/posts/frontend/z', { title: 'Z', date: '2026-08-10', featured: true }),
+      page('/posts/frontend/z', { title: 'Z', date: '2026-08-10' }),
       page('/posts/frontend/a', { title: 'A', date: '2026-08-10' }),
-      page('/posts/frontend/m', { title: 'M', date: '2026-08-10', featured: 'yes' }),
+      page('/posts/frontend/m', { title: 'M', date: '2026-08-10' }),
     ])
     expect(posts.map((p) => p.url)).toEqual([
       '/posts/frontend/a',
       '/posts/frontend/m',
       '/posts/frontend/z',
     ])
-    expect(posts.find((p) => p.url === '/posts/frontend/z')?.featured).toBe(true)
-    expect(posts.find((p) => p.url === '/posts/frontend/m')?.featured).toBe(false)
   })
 })
 

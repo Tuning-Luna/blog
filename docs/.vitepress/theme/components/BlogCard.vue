@@ -3,14 +3,14 @@ import type { Post } from '../../data/posts-core'
 import { withBase } from 'vitepress'
 import { formatDate } from '../utils/format'
 
-defineProps<{ post: Post; featured?: boolean }>()
+defineProps<{ post: Post }>()
 
 /** 标签仍走列表页的就地筛选（没有标签落地页）。 */
 const tagHref = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`
 </script>
 
 <template>
-  <article class="blog-card" :class="{ 'blog-card--featured': featured }">
+  <article class="blog-card">
     <a
       v-if="post.cover"
       class="blog-card__cover"
