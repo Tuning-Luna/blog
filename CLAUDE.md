@@ -109,7 +109,7 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 8. **动效。** 只消费 MD3 motion token；所有动画必须有 `prefers-reduced-motion` 分支（base.css 有全局折叠，新增动画仍应自补）。
 9. **M3 组件**是 Vue 重写的（`theme/vendor/components/*.css` 复用，DOM 结构按设计系统契约）。改组件样式改 CSS；新增组件 `m3-` 前缀 + BEM + 只消费 token。
 10. **适配优先。** 需要新样式时先看 design-system / vendor 是否已有；改动前必须说明原因、最小改动、验证不破坏其他页面。
-11. **站点派生 token（`--site-*`）**：版心 `--site-content-width: 700px` / `--site-wide-width: 1200px` / `--site-header-height: 60px`、表面 `--site-surface` / `--site-surface-hover` / `--site-surface-raised`、边框 `--site-border` / `--site-border-strong`、字号层级 `--site-h1..h4-size/line-height` / `--site-card-title-size` / `--site-featured-title-size` / `--site-meta-size`。这些在 `styles/typography.css` 里由 `--md-sys-color-*` 角色派生，浅/深色自动跟随；**改版式只调这些 token，不要再引入新的硬编码尺寸**。
+11. **站点派生 token（`--site-*`）**：版心 `--site-content-width: 700px` / `--site-wide-width: 1200px` / `--site-header-height: 60px`、表面 `--site-surface` / `--site-surface-hover` / `--site-surface-raised`、边框 `--site-border` / `--site-border-strong`、字号层级 `--site-h1..h4-size/line-height` / `--site-card-title-size` / `--site-meta-size`。这些在 `styles/typography.css` 里由 `--md-sys-color-*` 角色派生，浅/深色自动跟随；**改版式只调这些 token，不要再引入新的硬编码尺寸**。
 
 ## 主题架构要点
 
@@ -124,10 +124,10 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
   推导一级/二级分类，按 date 倒序，估算阅读时间），**三个消费方共用一份**，不要另写：
   1. `data/posts.data.ts` —— 列表页的客户端数据源（`createContentLoader` 薄壳）；
   2. `config.ts` 的 `transformPageData` —— 把阅读时长/分类/上下篇/相关文章（`blogNav`）注入文章页，
-     把 `featuredPosts`（`featured: true` 按日期取前 3）与 `latestPosts`（`pickDiverse` 按分类多样性取 6）注入首页；
+     把 `latestPosts`（`pickDiverse` 按分类多样性取 6）注入首页；
   3. `config.ts` 的 `buildEnd` —— 生成 RSS。
 - **数据分包**：`BlogList` / `ArchiveList` / `TagList` 在 `Layout.vue` 里是 `defineAsyncComponent` 懒加载的，且 `PostLayout` / `HomeLayout`
-  **不再 import 整份文章索引**（改读注入的 `frontmatter.blogNav` / `featuredPosts` / `latestPosts`）——
+  **不再 import 整份文章索引**（改读注入的 `frontmatter.blogNav` / `latestPosts`）——
   否则那份数据会回到「每页都加载」的主题 chunk 里。当前 `theme.*.js` 约 24 KB 且不含文章数据，
   数据在单独的 `BlogList.*.js`（仅列表页加载）。**加新功能时别把 `posts.data` 再 import 回这两个组件。**
   > `defineAsyncComponent` 在 SSG 下会被等待（已实测产物有完整列表）—— 官方文档没写这一点，改动后请重新验证。
@@ -162,7 +162,7 @@ npm run check          # typecheck + test + check:content（提交前 / CI 门�
 - **代码行号**：`markdown.lineNumbers: true`（样式在 `styles/code.css`）。
 - **图片懒加载**：`markdown.image.lazyLoading: true`。
 - **标题去重**：`titleTemplate: true`（首页标题与站名相同自动去重）。
-- **导航**：`首页 / 博客 / 归档 / 标签 / 关于`（`themeConfig.nav`）；归档、标签、关于是独立静态页（`docs/archive.md`、`docs/tags.md`、`docs/about.md`），页脚 `SiteFooter.vue` 也提供归档、标签、关于、RSS、GitHub 入口。窄屏顶栏收成单行（菜单按钮展开下拉链接），下滚时隐藏、上滚时出现。
+- **导航**：`首页 / 博客 / 归档 / 标签 / 关于`（`themeConfig.nav`）；归档、标签、关于是独立静态页（`docs/archive.md`、`docs/tags.md`、`docs/about.md`）。页脚 `SiteFooter.vue` 只保留一行版权，不再放链接。窄屏顶栏收成单行（菜单按钮展开下拉链接），下滚时隐藏、上滚时出现。
 
 ## 文章分类
 
@@ -222,7 +222,7 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 页面本体是「内容列 + ≥1200px 才出现的右侧粘性分类栏」，窄屏退回内容列顶部的吸顶折叠面板
 （`sticky` 在顶栏下方，与文章页 `.post-toc` / `.post-toc-mobile` 同一套做法）；文章卡片用
 `grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr))` 自适应列数，
-卡片可带 16:9 封面（`post.cover`，取 `frontmatter.cover` 或正文第一张图），工具栏常驻筛选状态、清除筛选、排序切换，
+卡片可带 16:9 封面（`post.cover`，取 `frontmatter.cover` 或正文第一张图），工具栏常驻筛选状态与排序切换（**不设「清除筛选」按钮**：分类面板有「全部」项，再点一次当前分类/标签即可取消），
 右下角有「回到顶部」按钮。封面/标题等样式细节统一走 `--site-*` token（见 `styles/blog.css`）。
 
 > ⚠️ 分类是从文章 `url` 的路径段推导的（`posts.data.ts` 的 `pathOf`）——
@@ -236,11 +236,11 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
   正文图片自动包 `<figure>` + `<figcaption>`（有 alt 时）并支持点击/Enter 打开 lightbox（Esc 或点遮罩关闭，关闭后归还焦点）、
   代码块横向溢出时加 `.is-scrollable`（右侧渐隐提示，见 `styles/code.css`）、相关文章（`blogNav.related`，最多 3 篇）、
   上下篇导航（`.post-nav__card` 覆盖了 vendor 的玻璃样式）。
-- **HomeLayout**：无卡片 Hero（头像 / 名称 / `site.description` / 操作按钮 / 分类入口）+ 「精选」（`featuredPosts`，最多 3 篇，`BlogCard featured`）+「最新文章」（`latestPosts`，6 篇，`pickDiverse` 保证同分类不连续超过 2 篇）。已移除旧的滚动 reveal / spotlight。
+- **HomeLayout**：无卡片 Hero（头像 / 名称 / `site.description` / 查看博客、个人主页、GitHub 按钮）+ 直接接在下方的最新文章网格（`latestPosts`，6 篇，`pickDiverse` 保证同分类不连续超过 2 篇，无分区标题、无分类入口、无精选）。已移除旧的滚动 reveal / spotlight。
 - **BlogCard**：可选封面（`withBase(post.cover)`，16:9，`loading="lazy"`，`object-position: top center`）、标题、描述、`日期 · N 分钟`、分类胶囊、标签链接。
 - **LocalSearch**：标题/摘要按查询词切分并高亮（`.local-search__mark`），摘要围绕首个命中截取约 120 字。
 - **ArchiveList / TagList**：直接消费 `posts.data`（因此异步加载），归档按年份分组，标签按使用次数降序、次数相同按字母序；标签项链接到 `/posts/?tag=…`。
-- **SiteHeader / SiteFooter**：顶栏在 `scrollY > 120` 且继续下滚时隐藏、上滚出现（菜单打开时保持可见），窄屏单行 + 下拉菜单；页脚是简洁的版权 + 链接行，不再用玻璃卡片。
+- **SiteHeader / SiteFooter**：顶栏在 `scrollY > 120` 且继续下滚时隐藏、上滚出现（菜单打开时保持可见），窄屏单行 + 下拉菜单；页脚只有版权一行，居中。
 
 ## 如何创建新文章
 
@@ -249,9 +249,10 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 
 1. 文章放 `docs/posts/<一级>/[<二级>/]<文件名>.md`，文件名即 URL slug（ASCII、kebab-case）。
    线上完整 URL 为 `/blog/posts/<路径>/<文件名>`（`/blog` 是部署 base 前缀）。
-2. frontmatter 只写 `title` / `date` / `description` / `tags` / `draft`，可选 `featured`（布尔，首页精选取日期最新 3 篇）与 `cover`（`/` 开头的 `docs/public/` 路径，不写时自动取正文第一张图）。
+2. frontmatter 只写 `title` / `date` / `description` / `tags` / `draft`，可选 `cover`（`/` 开头的 `docs/public/` 路径，不写时自动取正文第一张图）。
    **不要再加 `categories`** —— 分类已改由文件夹决定，该字段从全仓移除，写了也无效。
-   这些字段的写作说明见 `WRITING.md`；`scripts/check-content.mjs` 会校验 `cover` 存在与 `featured` 为布尔值。
+   **也没有 `featured`**（首页不设精选，只按日期 + 分类多样性取最新 6 篇）。
+   这些字段的写作说明见 `WRITING.md`；`scripts/check-content.mjs` 会校验 `cover` 存在。
 3. **正文不要写顶部的 `# 标题`**（文章页 h1 由 `PostLayout` 从 frontmatter.title 渲染，写了会重复）。
 4. 图片放 `docs/public/<与文章相同的路径>/`，正文用 **Markdown 图片语法**
    （`![alt](/路径/文件名-1.webp)`）引用 —— 只有 Markdown 语法会被自动加上部署 base；
@@ -274,7 +275,7 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 - 主页展示的姓名、头像、简介与链接来自**真实来源**（个人主页仓库
   `Tuning-Luna.github.io` 的 `profile.ts` / `i18n/zh.ts` / `tech.ts`）。
 - 修改资料改 `docs/.vitepress/data/profile.ts`（人工维护）。
-- 首页现在是 Hero + 精选 + 最新文章；关于页 `docs/about.md` 里放个人主页、GitHub、邮箱等联系方式（Markdown 正文，改了直接改它）。
+- 首页现在是 Hero + 最新文章（无分区标题）；关于页 `docs/about.md` 里放个人主页、GitHub、邮箱等联系方式（Markdown 正文，改了直接改它）。
   原来的 `ContactSection.vue` 已移除，`profile.ts` 里的 discord/telegram/spotify/bilibili 字段暂未被消费，
   需要时再按 `DESIGN.md` 重建即可。
 
