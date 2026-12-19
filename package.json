@@ -11,6 +11,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "check:content": "node scripts/check-content.mjs",
+    "img": "node scripts/add-image.mjs",
     "check": "npm run typecheck && npm run test && npm run check:content"
   },
   "devDependencies": {

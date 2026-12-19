@@ -60,6 +60,8 @@ TuningLuna 的个人博客。基于 **VitePress** 的纯静态站点：本地写
 │           ├── utils/format.ts
 │           └── utils/__tests__/ # 格式化函数单测
 ├── scripts/check-content.mjs  # ★ 内容检查（frontmatter / 日期 / h1 / 图片 404 / 标签冲突）
+├── scripts/add-image.mjs      # ★ 加图片一条命令（npm run img：转 WebP / 按 -N 续号 / 镜像目录 / 输出 Markdown）
+├── scripts/__tests__/         # 加图工具纯函数单测（vitest）
 ├── DESIGN.md                  # ★ 设计系统完整规范（原 design-system/AGENT-GUIDE.md，已纳入仓库）
 ├── design/                    # 设计系统速查表：tokens-reference / components / migration-guide
 ├── design-system/             # ★ 参考实现（已 gitignore，不随仓库提交）
@@ -76,6 +78,7 @@ npm run preview        # 预览生产构建
 npm run typecheck      # vue-tsc 类型检查
 npm test               # vitest 纯函数单测（搜索分词 / 分类推导 / 日期 / RSS / 封面与相关文章）
 npm run check:content  # 内容检查（frontmatter / 日期 / 正文 h1 / 图片 404 / 标签冲突）
+npm run img -- <文章.md> <图片...>  # 加图：转 WebP + 续号 + 放进 docs/public 镜像目录 + 输出 Markdown（--help 看选项）
 npm run check          # typecheck + test + check:content（提交前 / CI 门禁）
 ```
 
@@ -261,6 +264,8 @@ frontmatter 里**没有** `categories` 字段（已移除），只有 `tags` 作
 4. 图片放 `docs/public/<与文章相同的路径>/`，正文用 **Markdown 图片语法**
    （`![alt](/路径/文件名-1.webp)`）引用 —— 只有 Markdown 语法会被自动加上部署 base；
    原始 `<img src="/...">` 不在 VitePress 的 base 改写覆盖范围内。
+   手工步骤可用 `npm run img -- <文章.md> <图片...>` 一条命令代替（自动转 WebP、按 `-N` 续号、
+   放进镜像目录、输出 Markdown；详见 `WRITING.md` 第 4 节）。
 5. 文件名不要叫 `index.md`（会被当成目录落地页排除在列表外）。
 6. 本地 `npm run dev` 预览 → 满意后 `git push` 即可自动部署。
 

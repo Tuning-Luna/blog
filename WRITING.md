@@ -93,6 +93,36 @@ tags: [Git, 编程]
 
 ## 4. 图片
 
+### 一条命令（推荐）
+
+`npm run img` 把下面「存哪 / 格式与体积 / 怎么引用」的手工步骤合成一条命令：
+
+```bash
+# 图片文件（截图已保存到磁盘）
+npm run img -- docs/posts/software/windows/bitwarden.md ~/Desktop/shot.png --alt "主界面"
+
+# 截图还在剪贴板里（Windows）：直接读剪贴板，不用先存文件
+npm run img -- docs/posts/software/windows/bitwarden.md --clipboard --alt "主界面"
+
+# 生成后直接追加到文章末尾（默认只打印 Markdown 片段，自己贴到需要的位置）
+npm run img -- docs/posts/software/windows/bitwarden.md shot.png --alt "主界面" --insert
+```
+
+它会自动：按文章路径找到 `docs/public/<镜像目录>/` → 接着已有最大编号取 `<文章名>-N.webp`
+→ 用 ffmpeg 转 WebP（q80）→ 输出 `![alt](/路径/文件名-N.webp)`。多张图片按传入顺序依次续号。
+
+常用选项：
+
+| 选项 | 作用 |
+| --- | --- |
+| `--alt <文字>` | 图注/alt，可重复按顺序对应每张图；只给一个时所有图片共用；不传则图片没有图注 |
+| `--insert` | 生成后把 Markdown 追加到文章末尾（默认只打印片段） |
+| `--clipboard` | 读取 Windows 剪贴板里的截图（可与图片文件一起传，排在文件之后） |
+| `--max-width <px>` | 超过该宽度时等比缩小（默认保持原始像素尺寸） |
+| `--quality <n>` | WebP 质量 1–100，默认 80 |
+
+`npm run img -- --help` 看完整用法。生成后跑一次 `npm run check:content` 确认图片路径没有 404。
+
 ### 存哪
 
 放在 `docs/public/` 下，**路径镜像文章所在目录**：
