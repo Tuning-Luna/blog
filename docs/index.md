@@ -1,6 +1,6 @@
 ---
 title: TuningLuna Blog
-description: TuningLuna 的个人博客 — 前端、开源与 AI Agent 随笔
+description: TuningLuna 的个人博客
 layout: home
 ---
 
